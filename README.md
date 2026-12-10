@@ -1,5 +1,7 @@
 # BioLLM
 
+![BioLLM logo](assets/logo.png)
+
 A biological large language model, built from scratch for biology learning.
 
 BioLLM is a transformer language model trained on biology text, from cell biology to longevity science. It is built to help people learn biology, explain concepts, answer questions, and explore topics from molecular biology to aging research. It is a real model, trained on real biology data, not a wrapper around someone else's model.
