@@ -4,6 +4,16 @@ A biological large language model, built from scratch for biology learning.
 
 BioLLM is a transformer language model trained on biology text, from cell biology to longevity science. It is built to help people learn biology, explain concepts, answer questions, and explore topics from molecular biology to aging research. It is a real model, trained on real biology data, not a wrapper around someone else's model.
 
+## The two models
+
+BioLLM is two models, named after the two scientists who define this field.
+
+**Sinclair** is the studying and learning model. Named after David Sinclair, the longevity researcher behind epigenetic reprogramming, ER-100, and SL-100. Sinclair helps you learn biology, understand concepts, and study aging science.
+
+**Yamanaka** is the deep research model. Named after Shinya Yamanaka, who discovered that four factors (OSK plus c-Myc) can reprogram adult cells into stem cells, winning the 2012 Nobel Prize. Yamanaka goes deeper, running scenarios, predicting outcomes, and doing the actual work science needs.
+
+Sinclair is being built now. Yamanaka is planned next.
+
 ## What it is
 
 BioLLM is a decoder-only transformer, trained from scratch on a curated biology corpus. The corpus covers the full breadth of biology:
