@@ -1,0 +1,104 @@
+# BioLLM
+
+A biological large language model, built from scratch for biology learning.
+
+BioLLM is a transformer language model trained on biology text, from cell biology to longevity science. It is built to help people learn biology, explain concepts, answer questions, and explore topics from molecular biology to aging research. It is a real model, trained on real biology data, not a wrapper around someone else's model.
+
+## What it is
+
+BioLLM is a decoder-only transformer, trained from scratch on a curated biology corpus. The corpus covers the full breadth of biology:
+
+- Cell biology, structure, organelles, membranes, transport
+- Molecular biology, DNA, RNA, transcription, translation, replication
+- Genetics, inheritance, mutations, genomics, epigenetics
+- Biochemistry, metabolism, enzymes, pathways, energetics
+- Anatomy and physiology, organ systems, homeostasis
+- Evolution, natural selection, speciation, phylogenetics
+- Ecology, ecosystems, populations, biodiversity
+- Microbiology, bacteria, viruses, fungi, pathogens
+- Immunology, innate and adaptive immunity, antibodies, vaccines
+- Neuroscience, neurons, synapses, brain systems
+- Developmental biology, embryogenesis, stem cells, differentiation
+- Plant biology, photosynthesis, plant physiology
+
+Plus deep coverage of longevity and aging science:
+
+- Epigenetic reprogramming, Yamanaka factors (OSK and OSKM)
+- Senolytics, senescent cell clearance, dasatinib plus quercetin, fisetin
+- ER-100 and SL-100, Life Biosciences gene therapy and oral reprogramming
+- UBX0101 and UBX1325, Unity Biotechnology, BCL-xL inhibition
+- DNA methylation, epigenetic clocks, aging hallmarks
+- Stem cells, iPSCs, regenerative medicine
+
+## What it is not
+
+BioLLM is a small educational model, not a replacement for a large general LLM. It is honest about its limits:
+
+- It is trained on a focused biology corpus, not the whole internet
+- It can make mistakes, hallucinate facts, and give incomplete answers
+- It is not medical advice, do not use it to diagnose or treat anything
+- It is not a substitute for textbooks, peer reviewed research, or a teacher
+- Its knowledge is limited to what was in the training data
+
+Use it to learn, explore, and get explanations, then verify important facts against reliable sources.
+
+## How it works
+
+BioLLM is a decoder-only transformer, implemented in PyTorch. It is trained on tokenized biology text, learning to predict the next token. The training data is a mix of textbook text, explanatory passages, and question and answer pairs, so the model learns both to explain concepts and to answer direct questions.
+
+The architecture:
+
+- Transformer decoder, multi-layer, multi-head attention
+- Positional encoding, layer normalization, dropout
+- Trained with cross entropy loss on next token prediction
+- Inference by autoregressive generation from a prompt
+
+## Data sources
+
+The training corpus is built from sources that are legal to use and redistribute:
+
+- OpenStax Biology 2e, CC-BY licensed textbook, the backbone of the corpus
+- Seth's longevity biology notes, original writing on aging science
+- Curated biology question and answer pairs, written for this project
+- Public domain and openly licensed biology text
+
+See `data/README.md` for the full list of sources, what each one covers, and the license for each.
+
+## Status
+
+BioLLM is under active development. The initial version is a small model trained on a focused corpus. The goal is to grow it into a more detailed and capable biology model over time, with a larger corpus, a larger model, and longer training.
+
+## Usage
+
+Train the model:
+
+```bash
+pip install -r requirements.txt
+python src/train.py
+```
+
+Generate biology text:
+
+```bash
+python src/generate.py --prompt "What is epigenetic reprogramming?"
+```
+
+Ask a biology question:
+
+```bash
+python src/generate.py --prompt "Q: What do senolytics do? A:"
+```
+
+See `docs/` for the architecture notes, data notes, and training guide.
+
+## License
+
+MIT License. See `LICENSE` for the full text. Use it freely for learning, teaching, and research.
+
+## Contributing
+
+BioLLM is open for contributions. If you want to add training data, improve the model, fix a bug, or add examples, open a pull request. Good contributions include accurate biology content, clear explanations, and well sourced Q and A pairs.
+
+## Disclaimer
+
+BioLLM is an educational tool, not a medical device. It does not provide medical advice, diagnosis, or treatment. Always consult a qualified professional for medical decisions. Verify important biology facts against textbooks and peer reviewed sources.
