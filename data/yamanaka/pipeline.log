@@ -1,0 +1,72 @@
+== PDB ==
+  retry 1 for https://www.ebi.ac.uk/pdbe/api/mappings/best_structures/Q8NBF1: HTTP Error 404: Not Found
+  retry 2 for https://www.ebi.ac.uk/pdbe/api/mappings/best_structures/Q8NBF1: HTTP Error 404: Not Found
+  retry 3 for https://www.ebi.ac.uk/pdbe/api/mappings/best_structures/Q8NBF1: HTTP Error 404: Not Found
+  retry 1 for https://www.ebi.ac.uk/pdbe/api/mappings/best_structures/Q9Y5W3: HTTP Error 404: Not Found
+  retry 2 for https://www.ebi.ac.uk/pdbe/api/mappings/best_structures/Q9Y5W3: HTTP Error 404: Not Found
+  retry 3 for https://www.ebi.ac.uk/pdbe/api/mappings/best_structures/Q9Y5W3: HTTP Error 404: Not Found
+  retry 1 for https://www.ebi.ac.uk/pdbe/api/mappings/best_structures/Q9GZV8: HTTP Error 404: Not Found
+  retry 2 for https://www.ebi.ac.uk/pdbe/api/mappings/best_structures/Q9GZV8: HTTP Error 404: Not Found
+  retry 3 for https://www.ebi.ac.uk/pdbe/api/mappings/best_structures/Q9GZV8: HTTP Error 404: Not Found
+  retry 1 for https://www.ebi.ac.uk/pdbe/api/mappings/best_structures/Q5T230: HTTP Error 404: Not Found
+  retry 2 for https://www.ebi.ac.uk/pdbe/api/mappings/best_structures/Q5T230: HTTP Error 404: Not Found
+  retry 3 for https://www.ebi.ac.uk/pdbe/api/mappings/best_structures/Q5T230: HTTP Error 404: Not Found
+  retry 1 for https://www.ebi.ac.uk/pdbe/api/mappings/best_structures/Q7Z7J5: HTTP Error 404: Not Found
+  retry 2 for https://www.ebi.ac.uk/pdbe/api/mappings/best_structures/Q7Z7J5: HTTP Error 404: Not Found
+  retry 3 for https://www.ebi.ac.uk/pdbe/api/mappings/best_structures/Q7Z7J5: HTTP Error 404: Not Found
+  best structures for factors: 18 entries
+  RCSB sample: 100 entries
+wrote /home/hatch/workspace/biollm/data/yamanaka/pdb_sequences.fasta: 271 records
+== KEGG ==
+  hsa04550 Signaling pathways regulating pluripotency of stem cells: 144 genes
+  hsa04218 Cellular senescence: 157 genes
+  hsa04110 Cell cycle: 158 genes
+  hsa04115 p53 signaling pathway: 75 genes
+  hsa04150 mTOR signaling pathway: 158 genes
+  hsa04210 Apoptosis: 138 genes
+  hsa04010 MAPK signaling pathway: 301 genes
+  hsa04310 Wnt signaling pathway: 178 genes
+  hsa04350 TGF-beta signaling pathway: 110 genes
+  hsa04068 FoxO signaling pathway: 133 genes
+  hsa04140 Autophagy: 169 genes
+  hsa03030 DNA replication: 36 genes
+  hsa03430 Mismatch repair: 23 genes
+  hsa04151 PI3K-Akt signaling pathway: 362 genes
+  hsa04152 AMPK signaling pathway: 122 genes
+  hsa04211 Longevity regulating pathway: 90 genes
+  hsa04213 Longevity regulating pathway, multiple species: 62 genes
+wrote /home/hatch/workspace/biollm/data/yamanaka/pathway_sequences.fasta: 564 records
+== Reactome ==
+  retry 1 for https://reactome.org/ContentService/data/event/R-HSA-1640170/participatingMolecu: HTTP Error 404: Not Found
+  retry 2 for https://reactome.org/ContentService/data/event/R-HSA-1640170/participatingMolecu: HTTP Error 404: Not Found
+  retry 3 for https://reactome.org/ContentService/data/event/R-HSA-1640170/participatingMolecu: HTTP Error 404: Not Found
+  R-HSA-1640170: fetch failed
+  retry 1 for https://reactome.org/ContentService/data/event/R-HSA-2559583/participatingMolecu: HTTP Error 404: Not Found
+  retry 2 for https://reactome.org/ContentService/data/event/R-HSA-2559583/participatingMolecu: HTTP Error 404: Not Found
+  retry 3 for https://reactome.org/ContentService/data/event/R-HSA-2559583/participatingMolecu: HTTP Error 404: Not Found
+  R-HSA-2559583: fetch failed
+  retry 1 for https://reactome.org/ContentService/data/event/R-HSA-73894/participatingMolecule: HTTP Error 404: Not Found
+  retry 2 for https://reactome.org/ContentService/data/event/R-HSA-73894/participatingMolecule: HTTP Error 404: Not Found
+  retry 3 for https://reactome.org/ContentService/data/event/R-HSA-73894/participatingMolecule: HTTP Error 404: Not Found
+  R-HSA-73894: fetch failed
+  retry 1 for https://reactome.org/ContentService/data/event/R-HSA-109581/participatingMolecul: HTTP Error 404: Not Found
+  retry 2 for https://reactome.org/ContentService/data/event/R-HSA-109581/participatingMolecul: HTTP Error 404: Not Found
+  retry 3 for https://reactome.org/ContentService/data/event/R-HSA-109581/participatingMolecul: HTTP Error 404: Not Found
+  R-HSA-109581: fetch failed
+  retry 1 for https://reactome.org/ContentService/data/event/R-HSA-195721/participatingMolecul: HTTP Error 404: Not Found
+  retry 2 for https://reactome.org/ContentService/data/event/R-HSA-195721/participatingMolecul: HTTP Error 404: Not Found
+  retry 3 for https://reactome.org/ContentService/data/event/R-HSA-195721/participatingMolecul: HTTP Error 404: Not Found
+  R-HSA-195721: fetch failed
+  retry 1 for https://reactome.org/ContentService/data/event/R-HSA-2262752/participatingMolecu: HTTP Error 404: Not Found
+  retry 2 for https://reactome.org/ContentService/data/event/R-HSA-2262752/participatingMolecu: HTTP Error 404: Not Found
+  retry 3 for https://reactome.org/ContentService/data/event/R-HSA-2262752/participatingMolecu: HTTP Error 404: Not Found
+  R-HSA-2262752: fetch failed
+  retry 1 for https://reactome.org/ContentService/data/event/R-HSA-162582/participatingMolecul: HTTP Error 404: Not Found
+  retry 2 for https://reactome.org/ContentService/data/event/R-HSA-162582/participatingMolecul: HTTP Error 404: Not Found
+  retry 3 for https://reactome.org/ContentService/data/event/R-HSA-162582/participatingMolecul: HTTP Error 404: Not Found
+  R-HSA-162582: fetch failed
+  retry 1 for https://reactome.org/ContentService/data/event/R-HSA-74160/participatingMolecule: HTTP Error 404: Not Found
+  retry 2 for https://reactome.org/ContentService/data/event/R-HSA-74160/participatingMolecule: HTTP Error 404: Not Found
+  retry 3 for https://reactome.org/ContentService/data/event/R-HSA-74160/participatingMolecule: HTTP Error 404: Not Found
+  R-HSA-74160: fetch failed
+done.

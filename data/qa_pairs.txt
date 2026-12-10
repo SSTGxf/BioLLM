@@ -1,0 +1,482 @@
+Q: What are the Yamanaka factors?
+A: The Yamanaka factors are Oct4, Sox2, Klf4, and c-Myc. Shinya Yamanaka showed in 2006 that these four factors can turn adult cells back into stem cells. They won him the Nobel Prize in 2012.
+
+Q: What is the difference between OSK and OSKM?
+A: OSK uses Oct4, Sox2, and Klf4 only. OSKM adds c-Myc. OSK rolls back epigenetic drift while keeping the cell's identity. OSKM adds c-Myc, an oncogene that drives growth and can erase identity, which risks cancer and teratomas.
+
+Q: What is epigenetic reprogramming?
+A: Epigenetic reprogramming resets the chemical marks on DNA that drift with age, without changing the DNA sequence itself. Partial reprogramming makes a cell younger while it stays the same type of cell.
+
+Q: What is ER-100?
+A: ER-100 is a gene therapy from Life Biosciences for glaucoma. It delivers Oct4, Sox2, and Klf4 into the eye with an AAV vector, then turns them on with 56 days of doxycycline to restore vision in surviving retinal cells.
+
+Q: What is SL-100?
+A: SL-100 is an oral cocktail from Life Biosciences, three small molecules that aim to mimic the Yamanaka factors as a pill. It is still unproven, with no published paper and secret ingredients.
+
+Q: What is YB002?
+A: YB002 is a brain gene therapy from YouthBio Therapeutics for Alzheimer's disease. It delivers all four Yamanaka factors into the brain. It reversed Alzheimer's damage and rescued memory in mice and is still preclinical.
+
+Q: What is a senescent cell?
+A: A senescent cell is a zombie cell. It stops dividing but refuses to die, and it pumps out inflammatory signals called the SASP that damage the tissue around it.
+
+Q: What is the SASP?
+A: The SASP is the senescence-associated secretory phenotype. It is the mix of inflammatory signals that senescent cells release, which damages nearby tissue and calls in immune cells.
+
+Q: What is a senolytic?
+A: A senolytic is a drug that kills senescent cells by blocking the survival pathways they depend on. Healthy cells do not lean on those pathways, so they are mostly spared.
+
+Q: Why can you not take senolytics every day?
+A: Senolytics are hit and run drugs. You take a short course, then weeks off, because zombie cells take weeks to build back up. Taking them daily would add side effects without extra benefit.
+
+Q: What is dasatinib plus quercetin?
+A: Dasatinib plus quercetin is a senolytic combination. Dasatinib is a cancer drug and quercetin is a plant flavonoid. Together they kill senescent cells in animals, and human data is still small pilot trials.
+
+Q: What is fisetin?
+A: Fisetin is a flavonoid found in strawberries and apples. It acts as a senolytic in animals, clearing senescent cells. Human evidence is still early.
+
+Q: What was UBX0101?
+A: UBX0101 was Unity Biotechnology's first senolytic, an MDM2 and p53 inhibitor injected into the knee for osteoarthritis. Phase 2 showed no difference from placebo on pain scores, so Unity killed it in 2020.
+
+Q: What was UBX1325?
+A: UBX1325, also called foselutoclax, was Unity's second senolytic. It blocks BCL-xL and was injected into the eye for diabetic macular edema and wet AMD. It improved vision about as well as aflibercept but missed its main trial endpoint, and Unity dissolved in 2025.
+
+Q: Why can BCL-xL not be blocked in the whole body?
+A: Platelets need BCL-xL to survive. Blocking it through the whole body kills platelets. That is why UBX1325 only worked as a tiny dose in the eye, a closed compartment.
+
+Q: What does p53 do?
+A: p53 is a protein that guards the cell. It stops damaged cells from dividing and can trigger cell death. In reprogramming it is a barrier, and in senolytics it is the weapon that kills the zombie cell.
+
+Q: What is DNA methylation?
+A: DNA methylation is a chemical mark added to DNA that turns genes off without changing the DNA sequence. Methylation patterns drift with age, which is one reason cells lose their youthful function.
+
+Q: What is an epigenetic clock?
+A: An epigenetic clock measures biological age from DNA methylation patterns. The Horvath clock and GrimAge are examples. A drug could make the clock read younger without truly making you younger, so the clock alone does not prove rejuvenation.
+
+Q: What is 5-aza-dC?
+A: 5-aza-dC is a drug that strips DNA methylation. In liver cancer cells it turned on genes that were completely silent, including fetal liver genes, showing methylation was the lock holding them off.
+
+Q: What is an iPSC?
+A: An iPSC is an induced pluripotent stem cell. It is an adult cell reprogrammed back to a stem cell state with the Yamanaka factors, so it can become almost any cell type.
+
+Q: What is a teratoma?
+A: A teratoma is a tumor made of many tissue types. It forms when pluripotent stem cells grow in an adult body, which is why full reprogramming with c-Myc is dangerous.
+
+Q: Why is the eye immune privileged?
+A: The eye is immune privileged because the blood retina barrier blocks immune cells, and the eye actively suppresses immune responses. It evolved this way because inflammation would damage the delicate retina and cause blindness.
+
+Q: What is ACAID?
+A: ACAID is anterior chamber associated immune deviation. It is the eye's way of suppressing immune responses to things inside it, part of why the eye is immune privileged.
+
+Q: What is the difference between lifespan and healthspan?
+A: Lifespan is how long you live. Healthspan is how long you live in good health. A drug that extends lifespan but not healthspan just adds years of sickness, which is why healthspan matters more.
+
+Q: What is rapamycin?
+A: Rapamycin is a drug that blocks mTOR, a growth pathway. It is the most proven lifespan drug in animals, extending mouse lifespan by 10 to 15 percent. A human trial called PEARL is running.
+
+Q: What is metformin?
+A: Metformin is a diabetes drug being tested for aging in the TAME trial. It affects metabolism and may slow several aging processes at once.
+
+Q: What is NAD+?
+A: NAD+ is a molecule cells use for energy and DNA repair. Its levels fall with age. Boosters like NMN and NR try to raise it, but human results are mixed.
+
+Q: What is autophagy?
+A: Autophagy is the cell's recycling system. It breaks down damaged parts and reuses them. It slows with age, and boosting it, for example with urolithin A, may improve muscle and health.
+
+Q: What is DNA?
+A: DNA is the molecule that stores the instructions for building and running a cell. It is a double helix made of four bases, A, T, C, and G.
+
+Q: What is RNA?
+A: RNA is a molecule that carries instructions from DNA to the ribosome. Messenger RNA is the copy that tells the ribosome which protein to build.
+
+Q: What is a protein?
+A: A protein is a chain of amino acids folded into a shape. Proteins do most of the work in a cell, as enzymes, structural parts, and signals.
+
+Q: What is a ribosome?
+A: A ribosome is the machine in the cell that builds proteins. It reads messenger RNA and links amino acids together in the right order.
+
+Q: What is a mitochondrion?
+A: A mitochondrion is the part of the cell that makes energy. It burns fuel with oxygen to produce ATP, the cell's energy currency.
+
+Q: What is ATP?
+A: ATP is the energy currency of the cell. Cells make it in mitochondria and spend it to power almost everything they do.
+
+Q: What is mitosis?
+A: Mitosis is cell division that makes two identical copies of a cell. It is how the body grows and repairs tissue.
+
+Q: What is meiosis?
+A: Meiosis is the cell division that makes sperm and egg cells. It halves the chromosome number so the child gets half from each parent.
+
+Q: What is a gene?
+A: A gene is a section of DNA that codes for a protein or a functional RNA. Genes are the basic units of inheritance.
+
+Q: What is a mutation?
+A: A mutation is a change in the DNA sequence. Most are harmless or repaired, but some can cause disease or cancer if they break a key gene.
+
+Q: What is natural selection?
+A: Natural selection is the process where organisms with traits that fit their environment survive and reproduce more. Over generations, those traits become common.
+
+Q: What is evolution?
+A: Evolution is change in populations over generations, driven by mutation, natural selection, and drift. It explains how all life is related.
+
+Q: What is photosynthesis?
+A: Photosynthesis is how plants make food from sunlight, water, and carbon dioxide. It produces oxygen and sugars in the chloroplast.
+
+Q: What is cellular respiration?
+A: Cellular respiration is how cells burn sugars with oxygen to make ATP. It happens in mitochondria and releases carbon dioxide and water.
+
+Q: What is an enzyme?
+A: An enzyme is a protein that speeds up a chemical reaction without being used up. Enzymes make the reactions of life fast enough to work.
+
+Q: What is homeostasis?
+A: Homeostasis is the body keeping its internal conditions stable, like temperature and blood sugar, even when the outside world changes.
+
+Q: What is the immune system?
+A: The immune system is the body's defense against infection and abnormal cells. It includes white blood cells, antibodies, and barriers like skin.
+
+Q: What is a stem cell?
+A: A stem cell is a cell that can divide and become different cell types. Stem cells repair tissue, and scientists use them to study disease.
+
+Q: What is cancer?
+A: Cancer is cells dividing without control. It happens when a cell breaks through the body's safeguards, usually after several mutations in growth and repair genes.
+
+Q: What is the blood brain barrier?
+A: The blood brain barrier is a filter that blocks most chemicals in the blood from entering the brain. It protects the brain but also blocks many drugs.
+
+Q: What is a virus?
+A: A virus is a tiny particle of DNA or RNA in a protein coat. It cannot reproduce on its own, so it infects a cell and uses the cell's machinery to copy itself.
+
+Q: What is a bacterium?
+A: A bacterium is a single-celled organism with no nucleus. Some cause disease, but most are harmless or helpful, including the ones in your gut.
+
+Q: What is the central dogma of biology?
+A: The central dogma is DNA makes RNA, and RNA makes protein. It is the basic flow of genetic information in a cell.
+
+Q: What is a chromosome?
+A: A chromosome is a long piece of DNA wrapped around proteins. Humans have 46 chromosomes in most cells, 23 from each parent.
+
+Q: What is epigenetics?
+A: Epigenetics is the study of chemical marks on DNA that turn genes on or off without changing the DNA sequence. These marks change with age and environment.
+
+Q: What is a telomere?
+A: A telomere is the protective cap on the end of a chromosome. It shortens each time a cell divides, which is one reason cells age.
+
+Q: What is the microbiome?
+A: The microbiome is the community of microbes living in and on your body, mostly in the gut. It helps digest food, trains the immune system, and affects health.
+
+Q: What is the cell membrane?
+A: The cell membrane is a phospholipid bilayer that surrounds the cell. It controls what enters and leaves, keeping the inside stable while letting nutrients in and waste out.
+
+Q: What is the nucleus?
+A: The nucleus is the control center of the cell. It holds the DNA and directs protein production by making messenger RNA.
+
+Q: What does the endoplasmic reticulum do?
+A: The endoplasmic reticulum is a network of membranes. The rough ER, covered in ribosomes, folds new proteins. The smooth ER makes lipids and detoxifies chemicals.
+
+Q: What does the Golgi apparatus do?
+A: The Golgi apparatus modifies, sorts, and packages proteins and lipids. It adds tags and sends them to their destination inside or outside the cell.
+
+Q: What is a lysosome?
+A: A lysosome is a sac of digestive enzymes that breaks down waste, old cell parts, and invading bacteria. It is the cell's cleanup crew.
+
+Q: What is the cytoskeleton?
+A: The cytoskeleton is a network of protein fibers that gives the cell shape, moves organelles, and helps the cell divide. It is made of microtubules, microfilaments, and intermediate filaments.
+
+Q: What is osmosis?
+A: Osmosis is the movement of water across a membrane from where water is more concentrated to where it is less concentrated. It needs no energy because it follows the concentration gradient.
+
+Q: What is diffusion?
+A: Diffusion is the passive movement of molecules from high concentration to low concentration. It is how oxygen and carbon dioxide cross cell membranes without energy.
+
+Q: What is active transport?
+A: Active transport moves molecules against their concentration gradient, which costs energy in the form of ATP. The sodium potassium pump is the classic example.
+
+Q: What is endocytosis?
+A: Endocytosis is how a cell takes in large particles. The membrane folds around the particle and pinches off a vesicle inside the cell.
+
+Q: What is exocytosis?
+A: Exocytosis is how a cell releases large molecules. A vesicle fuses with the membrane and dumps its contents outside the cell.
+
+Q: What is the cell cycle?
+A: The cell cycle is the series of stages a cell goes through to divide: G1 growth, S phase DNA copying, G2 preparation, and M phase mitosis. Checkpoints stop it if the DNA is damaged.
+
+Q: What is apoptosis?
+A: Apoptosis is programmed cell death. The cell dismantles itself cleanly so it can be removed without causing inflammation. It shapes embryos and removes damaged cells.
+
+Q: How does DNA replication work?
+A: DNA replication copies the double helix before cell division. The two strands separate, and each serves as a template for a new strand, producing two identical double helices. The enzyme DNA polymerase builds the new strands.
+
+Q: What is transcription?
+A: Transcription is copying a gene from DNA into messenger RNA. RNA polymerase reads the DNA template and builds the RNA strand in the nucleus.
+
+Q: What is translation?
+A: Translation is building a protein from messenger RNA. The ribosome reads the RNA in three-base codons, and transfer RNA brings the matching amino acid for each codon.
+
+Q: What is a codon?
+A: A codon is a three-base sequence in messenger RNA that codes for one amino acid or a stop signal. There are 64 codons for 20 amino acids.
+
+Q: What kinds of mutations exist?
+A: Mutations can be point mutations that change one base, insertions or deletions that shift the reading frame, or large changes like duplications and translocations. Some are harmless, some cause disease, and a few are helpful.
+
+Q: What is gene regulation?
+A: Gene regulation is how a cell turns genes on or off. It uses transcription factors, methylation, and other controls so each cell type only makes the proteins it needs.
+
+Q: What is an operon?
+A: An operon is a group of genes in bacteria controlled by one switch. The lac operon lets E. coli make enzymes to digest lactose only when lactose is present.
+
+Q: What is PCR?
+A: PCR is the polymerase chain reaction. It copies a small DNA sample into millions of copies by repeated heating and cooling with a heat-stable polymerase. It is used in forensics, medicine, and research.
+
+Q: What is CRISPR?
+A: CRISPR is a gene editing tool adapted from bacterial immune systems. A guide RNA directs the Cas9 enzyme to a specific DNA sequence, where it cuts, letting scientists remove, add, or change genes.
+
+Q: What is gel electrophoresis?
+A: Gel electrophoresis separates DNA fragments by size. DNA is pulled through a gel by an electric field, and shorter fragments move farther. It is used to compare DNA samples.
+
+Q: How did Mendel discover genetics?
+A: Gregor Mendel crossed pea plants and tracked traits like flower color. He found traits pass in predictable ratios, which led to the ideas of dominant and recessive alleles.
+
+Q: What is a Punnett square?
+A: A Punnett square is a grid that predicts the offspring of a genetic cross. It shows all combinations of the parents' alleles and their expected ratios.
+
+Q: What is the difference between dominant and recessive alleles?
+A: A dominant allele shows its trait with just one copy. A recessive allele only shows when both copies are recessive. Brown eyes are dominant over blue eyes in humans.
+
+Q: What is codominance?
+A: Codominance is when both alleles show at once. In AB blood type, both the A and B alleles are expressed, so the blood has both antigens.
+
+Q: What is incomplete dominance?
+A: Incomplete dominance is when the heterozygote shows a mix of both alleles. A red flower crossed with a white flower makes pink flowers.
+
+Q: What are sex-linked traits?
+A: Sex-linked traits are carried on the X or Y chromosome. Color blindness and hemophilia are X-linked, so they appear more often in males, who have only one X.
+
+Q: What is Hardy-Weinberg equilibrium?
+A: Hardy-Weinberg equilibrium says allele frequencies in a population stay constant unless something changes them, like mutation, selection, migration, or drift. It is the baseline for measuring evolution.
+
+Q: What is genetic drift?
+A: Genetic drift is random change in allele frequencies, strongest in small populations. A bottleneck or founder event can change a population's genetics by chance alone.
+
+Q: What is a species?
+A: A species is a group of organisms that can interbreed and produce fertile offspring. Speciation happens when populations split and can no longer interbreed.
+
+Q: What is a homologous structure?
+A: A homologous structure is a body part shared by species because they inherited it from a common ancestor, like the arm bones of a human, a bat, and a whale. It is evidence for evolution.
+
+Q: What is a phylogenetic tree?
+A: A phylogenetic tree is a diagram of evolutionary relationships. Branches that share a node share a common ancestor, and the tree is built from DNA, fossils, and anatomy.
+
+Q: What are amino acids?
+A: Amino acids are the building blocks of proteins. There are 20 standard ones, and their order in a chain determines how the protein folds and what it does.
+
+Q: How does protein folding work?
+A: A protein folds into its shape because of attractions between amino acids, like hydrogen bonds and hydrophobic forces. If it folds wrong, it cannot work, and misfolded proteins cause diseases like Alzheimer's.
+
+Q: What is an enzyme inhibitor?
+A: An enzyme inhibitor is a molecule that slows or stops an enzyme. Competitive inhibitors block the active site, while noncompetitive inhibitors bind elsewhere and change the enzyme's shape. Many drugs work this way.
+
+Q: What is pH?
+A: pH measures how acidic or basic a solution is, on a scale of 0 to 14. Below 7 is acidic, 7 is neutral, above 7 is basic. Blood is kept near 7.4 by buffers.
+
+Q: What is a buffer?
+A: A buffer is a solution that resists pH change. The bicarbonate buffer in blood soaks up extra acid or base so the pH stays near 7.4, which enzymes need to work.
+
+Q: What do lipids do?
+A: Lipids are fats and oils. They store energy, build cell membranes, and act as hormones. Fats store more than twice the energy per gram as carbohydrates or protein.
+
+Q: What do carbohydrates do?
+A: Carbohydrates are sugars and starches. They are the cell's fast energy source and also build structures like cellulose in plants and chitin in insects.
+
+Q: How does the heart work?
+A: The heart is a double pump. The right side pumps blood to the lungs to pick up oxygen, and the left side pumps oxygenated blood to the body. Valves keep the blood flowing one way.
+
+Q: How do lungs work?
+A: Lungs exchange gases. Oxygen diffuses from the air into the blood, and carbon dioxide diffuses out. The alveoli, tiny air sacs, give a huge surface area for this exchange.
+
+Q: What do kidneys do?
+A: Kidneys filter the blood and make urine. They remove waste and extra water, balance salts, and control blood pressure by adjusting fluid volume.
+
+Q: What does the liver do?
+A: The liver filters blood from the gut, stores glucose as glycogen, makes bile for digestion, detoxifies drugs and alcohol, and produces blood proteins.
+
+Q: What is a neuron?
+A: A neuron is a nerve cell. It has dendrites that receive signals, a cell body, and an axon that sends signals to other cells through electrical impulses and chemicals.
+
+Q: What is an action potential?
+A: An action potential is the electrical signal a neuron fires. Sodium rushes in to depolarize the membrane, then potassium leaves to reset it. The signal travels down the axon to the synapse.
+
+Q: What is a synapse?
+A: A synapse is the gap between two neurons. The sending neuron releases neurotransmitters into the gap, and they bind to receptors on the receiving neuron to pass the signal on.
+
+Q: What are neurotransmitters?
+A: Neurotransmitters are chemicals neurons use to signal each other. Dopamine affects reward and movement, serotonin affects mood, and glutamate is the main excitatory signal in the brain.
+
+Q: What do hormones do?
+A: Hormones are chemical messengers carried in the blood. They are slower than nerves but last longer, controlling growth, metabolism, stress, and reproduction.
+
+Q: What is insulin?
+A: Insulin is a hormone from the pancreas that lowers blood sugar. It tells cells to take up glucose. In type 1 diabetes the body makes too little, and in type 2 the cells stop responding.
+
+Q: What is the endocrine system?
+A: The endocrine system is the glands that release hormones into the blood, including the pituitary, thyroid, adrenal glands, and pancreas. It regulates metabolism, growth, and stress.
+
+Q: How does digestion work?
+A: Digestion breaks food into molecules the body can absorb. The stomach churns food with acid, the small intestine absorbs nutrients with enzymes and bile, and the large intestine absorbs water.
+
+Q: What is the difference between innate and adaptive immunity?
+A: Innate immunity is the fast, general defense: skin, inflammation, and white blood cells that attack anything foreign. Adaptive immunity is slower and specific: B cells make antibodies and T cells kill infected cells, and it remembers past infections.
+
+Q: What is an antibody?
+A: An antibody is a protein made by B cells that binds to a specific antigen. It tags the invader for destruction and is the basis of immunity after infection or vaccination.
+
+Q: What is an antigen?
+A: An antigen is any molecule the immune system recognizes as foreign, usually a protein or sugar on a pathogen. Antibodies and T cells target specific antigens.
+
+Q: How do vaccines work?
+A: Vaccines train the immune system without causing disease. They expose it to a harmless form of a pathogen, so B and T cells remember it and respond fast if the real pathogen shows up.
+
+Q: What is an autoimmune disease?
+A: An autoimmune disease is when the immune system attacks the body's own tissues. Multiple sclerosis attacks myelin, type 1 diabetes attacks insulin cells, and lupus attacks many tissues.
+
+Q: What is inflammation?
+A: Inflammation is the immune system's response to injury or infection. Blood flow increases, white blood cells arrive, and the area gets red, warm, and swollen while the problem is cleared.
+
+Q: What are T cells?
+A: T cells are white blood cells that handle cell-based immunity. Helper T cells coordinate the response, and killer T cells destroy infected or cancerous cells directly.
+
+Q: What are B cells?
+A: B cells are white blood cells that make antibodies. After meeting an antigen they become plasma cells that pump out antibodies, and memory cells that remember it for next time.
+
+Q: What is the brain's role in memory?
+A: Memory forms when neurons strengthen their connections, a process called long-term potentiation, mostly in the hippocampus. Short term memory holds information briefly, long term memory stores it for years.
+
+Q: What is myelin?
+A: Myelin is the fatty insulation around axons that speeds up nerve signals. It is made by oligodendrocytes in the brain and Schwann cells elsewhere, and losing it causes diseases like multiple sclerosis.
+
+Q: What is fertilization?
+A: Fertilization is when a sperm and egg fuse to form a zygote. It restores the full chromosome number and starts development.
+
+Q: What is gastrulation?
+A: Gastrulation is the stage of early development when the embryo forms three layers: ectoderm, mesoderm, and endoderm. Each layer becomes different tissues and organs.
+
+Q: What is differentiation?
+A: Differentiation is when a stem cell becomes a specialized cell type, like a neuron or a muscle cell. It happens by turning on some genes and turning off others.
+
+Q: What is a morphogen?
+A: A morphogen is a signaling molecule that forms a gradient across a developing tissue. Cells read their position in the gradient and become different types, which is how patterns like fingers form.
+
+Q: What is a food web?
+A: A food web is the network of who eats whom in an ecosystem. Producers make energy from sunlight, herbivores eat producers, and carnivores eat herbivores, with decomposers recycling everything at the end.
+
+Q: What are trophic levels?
+A: Trophic levels are feeding levels in an ecosystem: producers, primary consumers, secondary consumers, and so on. Only about 10 percent of energy passes from one level to the next, which is why food chains are short.
+
+Q: What is carrying capacity?
+A: Carrying capacity is the largest population an environment can support long term. When a population passes it, resources run short and growth slows or reverses.
+
+Q: What is ecological succession?
+A: Ecological succession is how an ecosystem changes over time. After a disturbance, pioneer species colonize bare ground, then other species replace them until a stable climax community forms.
+
+Q: What is the carbon cycle?
+A: The carbon cycle moves carbon between the air, living things, soil, and oceans. Photosynthesis pulls carbon dioxide out of the air, respiration and burning release it back, and oceans absorb and store it.
+
+Q: What is the nitrogen cycle?
+A: The nitrogen cycle moves nitrogen from the air into soil and living things. Bacteria fix nitrogen gas into usable forms, plants absorb it, animals eat plants, and decomposers and other bacteria return it to the air.
+
+Q: What is biodiversity?
+A: Biodiversity is the variety of life in an area, from genes to species to ecosystems. High biodiversity makes ecosystems more stable and resilient to change.
+
+Q: How do bacteria reproduce?
+A: Bacteria reproduce by binary fission, splitting into two identical cells. They can also swap genes through conjugation, transformation, and transduction, which spreads traits like antibiotic resistance.
+
+Q: What is antibiotic resistance?
+A: Antibiotic resistance is when bacteria evolve to survive an antibiotic. It happens through mutation and gene sharing, and it spreads faster when antibiotics are overused.
+
+Q: What is the difference between bacteria and viruses?
+A: Bacteria are living cells that can reproduce on their own. Viruses are not cells, they are genetic material in a protein coat, and they must infect a host cell to copy themselves.
+
+Q: What are fungi?
+A: Fungi are organisms that absorb nutrients from their environment, including mushrooms, yeasts, and molds. They decompose dead matter and form partnerships with plant roots.
+
+Q: What are protists?
+A: Protists are mostly single-celled eukaryotes that are not plants, animals, or fungi. Amoebas, paramecia, and algae are examples, and they live in water and soil.
+
+Q: How does photosynthesis work in detail?
+A: Photosynthesis has two stages. The light reactions in the thylakoid split water, release oxygen, and make ATP and NADPH. The Calvin cycle in the stroma uses that energy to fix carbon dioxide into sugars.
+
+Q: What is transpiration?
+A: Transpiration is water evaporating from plant leaves. It pulls water up from the roots through the xylem, which is how plants move water and minerals without a pump.
+
+Q: What are plant hormones?
+A: Plant hormones are chemicals that control growth. Auxin makes stems bend toward light, gibberellin makes stems grow taller, and abscisic acid closes stomata during drought.
+
+Q: How does pollination work?
+A: Pollination is moving pollen from the anther to the stigma of a flower. Insects, wind, and birds carry it, and after fertilization the ovary becomes a fruit with seeds inside.
+
+Q: What is alternation of generations?
+A: Alternation of generations is the plant life cycle, switching between a diploid sporophyte and a haploid gametophyte. In flowering plants the sporophyte dominates, and the gametophyte is tiny.
+
+Q: What is coevolution?
+A: Coevolution is when two species evolve in response to each other, like a flower and its pollinator, or a predator and its prey. Each one's adaptations push the other to change.
+
+Q: What is a mass extinction?
+A: A mass extinction is a short period when a large fraction of species die out, like the asteroid that killed the dinosaurs 66 million years ago. After one, surviving groups diversify into empty niches.
+
+Q: What is convergent evolution?
+A: Convergent evolution is when unrelated species evolve similar traits because they face similar challenges. Bats, birds, and insects all evolved wings independently.
+
+Q: What is an ecosystem?
+A: An ecosystem is a community of organisms plus their physical environment, interacting as a system. It includes the living things, the climate, the soil, and the flow of energy and nutrients.
+
+Q: What is a biome?
+A: A biome is a large region with a distinct climate and community, like desert, rainforest, tundra, or grassland. Temperature and rainfall mostly decide which biome forms.
+
+Q: What is population growth?
+A: Population growth is how a population changes size over time. It grows exponentially when resources are unlimited, then slows into an S curve as it approaches carrying capacity.
+
+Q: What is a keystone species?
+A: A keystone species has an outsized effect on its ecosystem. Sea otters are one: by eating sea urchins they protect kelp forests, and removing them collapses the whole system.
+
+Q: What is symbiosis?
+A: Symbiosis is a close relationship between two species. It can be mutualism where both benefit, commensalism where one benefits and the other is unaffected, or parasitism where one benefits and the other is harmed.
+
+Q: What is a stem cell niche?
+A: A stem cell niche is the microenvironment that keeps stem cells in their undifferentiated state. Signals from nearby cells tell them when to stay put and when to divide and differentiate.
+
+Q: What is the Hayflick limit?
+A: The Hayflick limit is the number of times a normal cell can divide, about 40 to 60, before it stops. Each division shortens the telomeres until the cell becomes senescent.
+
+Q: What are epigenetic clocks used for?
+A: Epigenetic clocks estimate biological age from DNA methylation patterns. Researchers use them to test whether a treatment actually slows aging, though a clock reading younger does not prove the body is younger.
+
+Q: What is mTOR?
+A: mTOR is a protein complex that senses nutrients and drives cell growth. Blocking it with rapamycin slows growth signals and extends lifespan in animals.
+
+Q: What is the TRIIM trial?
+A: The TRIIM trial tested thymus regeneration with growth hormone, DHEA, and metformin. In nine men it regrew the thymus and reversed epigenetic age by about 2.5 years.
+
+Q: What is urolithin A?
+A: Urolithin A is a compound made by gut bacteria from pomegranate. It improves mitophagy, the cleanup of damaged mitochondria, and improved muscle endurance in older adults.
+
+Q: What are senomorphics?
+A: Senomorphics are drugs that quiet the SASP instead of killing the senescent cell. They reduce the inflammatory signals without removing the cell itself.
+
+Q: What is Altos Labs?
+A: Altos Labs is a 3 billion dollar company working on partial reprogramming, with Yamanaka involved. It studies reprogramming in animals and has no human trials yet.
+
+Q: What is NewLimit?
+A: NewLimit is a company using machine learning to find reprogramming factors, aiming at liver and immune cells. It searches for factor combinations that reset cell age.
+
+Q: What is Turn Bio?
+A: Turn Bio, now Turn Biotechnologies, uses mRNA to deliver OSK factors. mRNA means no virus and no DNA integration, which is safer than viral delivery.
+
+Q: What is the SENS approach to aging?
+A: SENS, from Aubrey de Grey, treats aging as seven types of damage to repair one by one: cell loss, mutations, senescent cells, junk inside and outside cells, and crosslinks. It is a repair strategy, not a single drug.
+
+Q: What is the difference between a gene and a genome?
+A: A gene is one section of DNA that codes for a product. A genome is the entire set of DNA in an organism, all of its genes plus the rest.
+
+Q: What is RNA interference?
+A: RNA interference is a process where small RNA molecules silence a gene by destroying its messenger RNA. Cells use it to defend against viruses, and scientists use it to turn off specific genes.
+
+Q: What is a plasmid?
+A: A plasmid is a small circular piece of DNA in bacteria, separate from the main chromosome. Scientists use plasmids to carry genes into cells for cloning and gene therapy.
