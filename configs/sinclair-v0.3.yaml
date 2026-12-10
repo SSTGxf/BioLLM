@@ -1,0 +1,52 @@
+# Sinclair: the studying and learning model.
+# English text, BPE vocabulary, textbook explanations and Q and A.
+# v0.3 job: the same 45% benchmark gate, measured cleanly.
+# v0.2 scored 77.5% (31/40) vs a 27.5% untrained baseline, but the
+# number is not a clean generalization score: 27 of the 40 benchmark
+# questions appeared verbatim in the training Q and A pairs, and the
+# validation loss (0.1046) was meaningless because the validation
+# set was the tail of the token stream, which was the repeated Q and
+# A pairs. v0.3 fixes the method, not the benchmark:
+#   - train/validation split at the source level, before repetition
+#     and tokenization, recorded in data/split_manifest.json
+#   - benchmark questions and answers removed from the training
+#     pairs (facts kept, wording changed), verified by
+#     data/verify_benchmark_exclusion.py
+#   - longevity notes shipped in the repo (data/longevity-notes.md)
+#     so Colab no longer trains without them
+#   - the build fails if any required source is missing
+# The benchmark and its 45% (18/40) passing threshold are unchanged.
+# v0.3 ships only if it reaches 45% on the clean run.
+name: sinclair
+version: "0.3"
+description: "Sinclair v0.3, English biology text model (BPE), clean split"
+
+model:
+  block_size: 128
+  n_layer: 10
+  n_head: 10
+  n_embd: 640
+  dropout: 0.1
+  # vocab_size is set at train time from the tokenizer (8000 BPE).
+
+tokenizer:
+  type: bpe
+  vocab_size: 8000
+
+data:
+  train_corpus: data/corpus_train.txt
+  val_corpus: data/corpus_val.txt
+
+training:
+  steps: 10000
+  batch_size: 8
+  lr: 0.0003
+  min_lr: 0.00003
+  warmup_steps: 100
+  weight_decay: 0.01
+  grad_clip: 1.0
+  log_every: 100
+  eval_every: 500
+
+output_dir: model/sinclair-v0.3
+seed: 42

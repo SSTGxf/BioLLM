@@ -101,6 +101,47 @@ def encode_data(cfg, tok, root):
     return ids
 
 
+def load_split_data(cfg, tok, root):
+    """Load train and validation token arrays from separate files.
+
+    The split is made at the source level (see data/build_corpus.py),
+    before repetition and tokenization, so validation text never
+    appears in training. The old tail split (last 5% of the token
+    stream) is removed: it leaked repeated Q and A pairs into
+    validation and made the v0.2 validation loss meaningless.
+    """
+    d = cfg.get("data", {})
+    if cfg["tokenizer"]["type"] == "bpe":
+        train_rel = d.get("train_corpus")
+        val_rel = d.get("val_corpus")
+        if not train_rel or not val_rel:
+            raise SystemExit(
+                "config needs data.train_corpus and data.val_corpus "
+                "(the tail split was removed in v0.3, see docs/TRAINING.md). "
+                f"Old data.corpus key is not supported: {d.get('corpus')!r}")
+        train_path = os.path.join(root, train_rel)
+        val_path = os.path.join(root, val_rel)
+        for p in (train_path, val_path):
+            if not os.path.exists(p):
+                raise SystemExit(
+                    f"missing required data file: {p} "
+                    "(run python data/build_corpus.py first)")
+        with open(train_path, encoding="utf-8") as f:
+            train_ids = np.array(tok.encode(f.read()), dtype=np.int32)
+        with open(val_path, encoding="utf-8") as f:
+            val_ids = np.array(tok.encode(f.read()), dtype=np.int32)
+        print(f"encoded {len(train_ids):,} train tokens, "
+              f"{len(val_ids):,} val tokens (independent split)")
+        return train_ids, val_ids
+    # Amino acid (Yamanaka): no source-level split exists yet.
+    # Keep the old tail split for now, flagged loudly.
+    print("WARNING: Yamanaka has no source-level validation split yet, "
+          "validation is the tail of the token stream, not independent.")
+    ids = encode_data(cfg, tok, root)
+    n_val = int(len(ids) * cfg["training"].get("val_frac", 0.05))
+    return ids[:-n_val], ids[-n_val:]
+
+
 def get_batch(data, block_size, batch_size, device):
     ix = torch.randint(len(data) - block_size, (batch_size,))
     x = torch.stack([torch.from_numpy(data[i:i + block_size].astype(np.int64))
@@ -148,10 +189,7 @@ def main():
     out_dir = os.path.join(root, cfg["output_dir"])
     shutil.copy(args.config, os.path.join(out_dir, "config.yaml"))
 
-    data = encode_data(cfg, tok, root)
-    n_val = int(len(data) * t.get("val_frac", 0.05))
-    train_data, val_data = data[:-n_val], data[-n_val:]
-    print(f"train tokens: {len(train_data):,}, val tokens: {len(val_data):,}")
+    train_data, val_data = load_split_data(cfg, tok, root)
 
     model = build_model(cfg)
     print(f"parameters: {count_parameters(model):,}")
@@ -197,6 +235,7 @@ def main():
     t0 = time.time()
     block = cfg["model"]["block_size"]
     batch = t["batch_size"]
+    last_loss = None
 
     for step in range(start_step, steps + 1):
         lr = lr_at(step)
@@ -204,6 +243,7 @@ def main():
             g["lr"] = lr
         x, y = get_batch(train_data, block, batch, device)
         _, loss = model(x, y)
+        last_loss = loss.item()
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), t.get("grad_clip", 1.0))
@@ -241,6 +281,22 @@ def main():
         "step": steps,
         "val_loss": best_val,
     }, os.path.join(out_dir, "final.pt"))
+    summary = {
+        "model": name,
+        "version": cfg.get("version"),
+        "steps": steps,
+        "final_train_loss": round(last_loss, 4) if last_loss is not None else None,
+        "best_val_loss": round(best_val, 4),
+        "train_tokens": len(train_data),
+        "val_tokens": len(val_data),
+        "train_corpus": cfg["data"].get("train_corpus"),
+        "val_corpus": cfg["data"].get("val_corpus"),
+        "val_independent": bool(cfg["data"].get("train_corpus")),
+        "split_manifest": "data/split_manifest.json",
+        "seed": cfg.get("seed"),
+    }
+    with open(os.path.join(out_dir, "run_summary.json"), "w", encoding="utf-8") as f:
+        json.dump(summary, f, indent=2)
     jsonl.close()
     with open(os.path.join(out_dir, "train.log"), "w", encoding="utf-8") as f:
         f.write(f"{name}: {steps} steps, best val loss {best_val:.4f}\n")

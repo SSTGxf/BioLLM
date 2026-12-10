@@ -115,9 +115,10 @@ python src/evaluate.py --config configs/sinclair.yaml --baseline
 | Model | Accuracy | Baseline (untrained) |
 |---|---|---|
 | Sinclair v0.1 | 22.5% (9/40) | 22.5% (9/40) |
+| Sinclair v0.2 | 77.5% (31/40) | 27.5% (11/40) |
 
-Chance is 25%. v0.1 proves the pipeline works end to end, but training did not improve benchmark accuracy over the untrained baseline. Sinclair v0.2 is training with 10,000 steps and expanded data, and does not ship unless it reaches at least 45% (18/40). Full results in
-`data/benchmark/results_sinclair_v0.1.md`.
+Chance is 25%. v0.1 proves the pipeline works end to end, but training did not improve benchmark accuracy over the untrained baseline. Sinclair v0.2 scored 77.5% (31/40) against a 27.5% (11/40) baseline, clearing the 45% (18/40) ship gate by 13 questions. Read the number with care: 27 of the 40 benchmark questions appeared verbatim in the v0.2 training Q and A pairs, and the v0.2 validation loss was not independent, see docs/TRAINING.md. On the 13 questions that never appeared in training, v0.2 scored 11/13. v0.3 fixes the method with a clean split and decontaminated training pairs. Full results in
+`data/benchmark/results_sinclair_v0.2.md`.
 <!-- BENCHMARK_TABLE_END -->
 
 The benchmark includes trap questions for the known failure

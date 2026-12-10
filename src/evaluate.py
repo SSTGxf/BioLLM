@@ -120,6 +120,19 @@ def main():
         print(f"baseline accuracy: {out['baseline']['accuracy']:.1%} "
               f"({sum(r['right'] for r in base_res)}/{len(base_res)})")
 
+    run_summary = {}
+    summary_path = os.path.join(ROOT, cfg["output_dir"], "run_summary.json")
+    if os.path.exists(summary_path):
+        with open(summary_path, encoding="utf-8") as f:
+            run_summary = json.load(f)
+    out["training"] = {
+        "final_train_loss": run_summary.get("final_train_loss"),
+        "best_val_loss": ckpt.get("val_loss"),
+        "train_tokens": run_summary.get("train_tokens"),
+        "val_tokens": run_summary.get("val_tokens"),
+        "val_independent": run_summary.get("val_independent", False),
+    }
+
     out_dir = os.path.join(ROOT, "data", "benchmark")
     os.makedirs(out_dir, exist_ok=True)
     stem = args.out or f"results_{cfg['name']}_v{cfg.get('version', '0.1')}"
@@ -137,6 +150,11 @@ def main():
             f"Untrained baseline: **{out['baseline']['accuracy']:.1%}** "
             f"({round(out['baseline']['accuracy'] * len(trained))}/{len(trained)}, "
             f"chance is 25%)")
+    t = out["training"]
+    lines += ["", "## Training", "",
+              f"Final train loss: {t['final_train_loss'] if t['final_train_loss'] is not None else 'n/a'}",
+              f"Best validation loss: {t['best_val_loss']} "
+              f"(independent split: {t['val_independent']})"]
     lines += ["", "## By topic", ""]
     for topic, acc in sorted(out["trained"]["by_topic"].items()):
         lines.append(f"- {topic}: {acc:.1%}")

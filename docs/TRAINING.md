@@ -133,3 +133,64 @@ which is fine for a learning tool but is not general knowledge.
 - Result: see `examples/samples.md` for the samples, the final
   loss, and the benchmark numbers in
   `data/benchmark/results_sinclair_v0.1.md`.
+
+
+## Run history
+
+### Sinclair v0.1 (Dec 10, 2026, PC CPU)
+
+500 steps. Final train loss 6.1973, best validation loss 5.1262.
+Benchmark: trained 22.5% (9/40), untrained baseline 22.5% (9/40).
+Training did not improve benchmark accuracy over baseline. Sample
+generations were incoherent. The validation loss was not
+independent (same tail-split flaw as v0.2, see below), but at 500
+steps the model had not memorized anything, so the flaw did not
+show in the number.
+
+### Sinclair v0.2 (Dec 10, 2026, Colab T4, 10,000 steps, ~23 min)
+
+Final train loss 1.9171. Benchmark: trained 77.5% (31/40),
+untrained baseline 27.5% (11/40), chance 25%. Gate was 45%
+(18/40), so the score clears it by 13 questions. Longevity
+18/20 (90%), general biology 13/20. Missed Q1, Q6, Q7, Q9, Q10,
+Q11, Q17, Q24, Q32. Sample answers were coherent and factually
+sensible.
+
+Two flaws, both found after the run, so read the 77.5% with care:
+
+1. Validation loss is meaningless. Reported best validation loss
+   0.1046 (step 9000) is not a real generalization number. The
+   validation set was the last 5% of the token stream, and the
+   corpus ends with the Q and A pairs repeated 16 times, so the
+   entire validation set was Q and A text the model had already
+   seen 11 or more times in training. After 10,000 steps it had
+   memorized those pairs. The loss math was consistent (same
+   cross-entropy, eval only turns dropout off); the data was the
+   problem.
+2. Benchmark contamination. 27 of the 40 benchmark questions
+   appeared verbatim in the training Q and A pairs (repeated 16x).
+   The score therefore measures a mix of learning and recall.
+   The clean check: on the 13 questions that never appeared in
+   training, the model scored 11/13 (84.6%), which is genuine
+   evidence of learning beyond the pairs. On the 27 it was
+   trained on, it scored 20/27 (74%), so it did not just parrot
+   them either.
+
+Checkpoint: preserved in Google Drive at
+BioLLM_checkpoints/sinclair-v0.2/ (checkpoint.pt, final.pt,
+config.yaml, tokenizer.json, train.log, train_log.jsonl). The
+benchmark results files are in data/benchmark/ in the repo.
+The checkpoint is not on GitHub (about 208 MB).
+
+### Sinclair v0.3 (method fix, not a new benchmark)
+
+Same architecture, same 10,000 steps, same benchmark and same
+45% gate. What changes is the method: source-level train/val
+split before repetition and tokenization, benchmark questions
+and answers removed from the training pairs (facts kept,
+wording changed), longevity notes shipped in the repo, the
+build failing on any missing source, and training loss,
+independent validation loss, benchmark accuracy, and
+generalization (per-topic and clean-subset scores) recorded
+separately. See configs/sinclair-v0.3.yaml and
+data/split_manifest.json.
