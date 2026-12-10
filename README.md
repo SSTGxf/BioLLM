@@ -5,6 +5,10 @@ biology, built to learn from. **Sinclair** studies biology and
 answers questions. **Yamanaka** works on protein sequences and
 research. One shared codebase, two configs, two vocabularies.
 
+BioLLM is a biological intelligence platform, not just an
+educational LLM. **Sinclair is built to understand life.
+Yamanaka is built to investigate how we could change it.**
+
 This is a real "build your own LLM" project: the models, the
 tokenizers, the training loop, and the data pipelines are all in
 this repo, written from scratch in PyTorch. There is no imported
@@ -163,6 +167,7 @@ BioLLM/
     TRAINING.md              how to train, run history, reading the loss
     FLYWHEEL.md              Phase 2: mistakes -> training pairs
     TOOLS.md                 Phase 3: the Yamanaka tool layer
+    YM-001.md                Phase 4: ER-100 predictive validation
   examples/
     samples.md               real sample prompts and outputs
     prompts.txt              prompts to try
@@ -280,9 +285,15 @@ reasoning first: Yamanaka queries PubMed, UniProt and GEO, and
 runs Python pathway simulations, so users get grounded,
 verifiable outputs right away (`src/tools.py`, `docs/TOOLS.md`).
 Sequence and epigenomic modeling second: the amino acid model
-trained on UniProt, PDB, KEGG and Reactome data, and later
-fine-tuned open-weight biological encoders (ESM-2, Geneformer)
-for gene expression and perturbation predictions.
+trained on UniProt, PDB, KEGG and Reactome data. BioNeMo models
+(Geneformer, ESM-2, Evo 2) are competitive references and
+benchmarks, not weights used inside Yamanaka. Yamanaka trains
+its own models from scratch.
+
+**Phase 4: YM-001, ER-100 retrospective predictive validation.**
+Yamanaka independently models the mechanism behind ER-100 and
+predicts its therapeutic effects against withheld reference
+results. See `docs/YM-001.md`.
 
 ## What to learn from this
 
