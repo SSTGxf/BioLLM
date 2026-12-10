@@ -127,6 +127,8 @@ def main():
     ap.add_argument("--config", required=True, help="path to a YAML config")
     ap.add_argument("--steps", type=int, default=None,
                     help="override training steps from the config")
+    ap.add_argument("--resume", action="store_true",
+                    help="resume from checkpoint.pt in the output dir if it exists")
     args = ap.parse_args()
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -163,6 +165,25 @@ def main():
         betas=(0.9, 0.95),
     )
 
+    # Resume: load the best-validation checkpoint if asked and present.
+    # The checkpoint holds model weights, step, and val loss. The
+    # optimizer starts fresh, which is fine, it re-warms in a few steps.
+    # The LR schedule keys off the step number, so it continues correctly.
+    start_step = 1
+    best_val = float("inf")
+    if args.resume:
+        ckpt_path = os.path.join(out_dir, "checkpoint.pt")
+        if os.path.exists(ckpt_path):
+            ckpt = torch.load(ckpt_path, map_location=device,
+                              weights_only=False)
+            model.load_state_dict(ckpt["model_state"])
+            start_step = ckpt["step"] + 1
+            best_val = ckpt.get("val_loss", float("inf"))
+            print(f"resumed from {ckpt_path}: "
+                  f"step {ckpt['step']}, val {best_val:.4f}")
+        else:
+            print("no checkpoint found, starting fresh")
+
     def lr_at(step):
         warmup = t.get("warmup_steps", 50)
         if step < warmup:
@@ -172,13 +193,12 @@ def main():
         return t["min_lr"] + (t["lr"] - t["min_lr"]) * cosine
 
     log_path = os.path.join(out_dir, "train_log.jsonl")
-    jsonl = open(log_path, "w", encoding="utf-8")
-    best_val = float("inf")
+    jsonl = open(log_path, "a" if start_step > 1 else "w", encoding="utf-8")
     t0 = time.time()
     block = cfg["model"]["block_size"]
     batch = t["batch_size"]
 
-    for step in range(1, steps + 1):
+    for step in range(start_step, steps + 1):
         lr = lr_at(step)
         for g in opt.param_groups:
             g["lr"] = lr
