@@ -137,7 +137,7 @@ def main():
 
     torch.manual_seed(cfg.get("seed", 42))
     torch.set_num_threads(max(1, os.cpu_count() or 1))
-    device = "cpu"
+    device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"=== training {name} ({cfg['description']}) ===")
     print(f"device: {device}, steps: {steps}")
 
