@@ -1,0 +1,91 @@
+# Yamanaka: the deep research model.
+# Amino acid sequences (FASTA vocab, 25 tokens), OSKM sequence
+# settings, scenarios and outcomes. One codebase, two configs.
+#
+# STATUS: Phase 3. The config and data pipeline are built now;
+# Sinclair v0.1 ships first. Yamanaka trains after, starting with
+# the tool-augmented layer (src/tools.py) and then the sequence
+# model below. See README.md for the roadmap.
+name: yamanaka
+version: "0.1"
+description: "Yamanaka v0.1, amino acid sequence model (FASTA)"
+
+model:
+  block_size: 128
+  n_layer: 6
+  n_head: 4
+  n_embd: 256
+  dropout: 0.1
+  # vocab_size is set at train time from the tokenizer (25 tokens).
+
+tokenizer:
+  type: amino_acid
+
+data:
+  fasta_files:
+    - data/yamanaka/oskm_factors.fasta
+    - data/yamanaka/human_background.fasta
+    - data/yamanaka/pdb_sequences.fasta
+    - data/yamanaka/pathway_sequences.fasta
+
+# OSKM reprogramming factors: the proteins this model is built
+# around. UniProt accessions are the source of truth for the
+# sequences in data/yamanaka/oskm_factors.fasta.
+oskm:
+  oct4:
+    gene: POU5F1
+    uniprot: Q01860
+    role: "POU-domain transcription factor, master pluripotency regulator"
+  sox2:
+    gene: SOX2
+    uniprot: P48431
+    role: "HMG-box transcription factor, pluripotency and neural stem cells"
+  klf4:
+    gene: KLF4
+    uniprot: O43474
+    role: "Kruppel-like zinc finger factor, self-renewal and differentiation"
+  myc:
+    gene: MYC
+    uniprot: P01106
+    role: "Oncogene, drives proliferation, overrides p53 safety checks"
+  # OSK (no c-Myc) is the safer reprogramming set: it rolls back
+  # epigenetic drift while preserving cell identity. OSKM adds
+  # c-Myc and its cancer risk. ER-100 uses OSK only.
+
+# Scenarios the model is meant to reason about, with the known
+# outcome for each. These are documented here and in
+# data/yamanaka/experiments.jsonl; they are NOT trained as tokens
+# yet, the sequence model learns protein patterns, and the tool
+# layer (src/tools.py) grounds scenario answers in real data.
+scenarios:
+  - name: "OSK in the eye (ER-100)"
+    factors: [oct4, sox2, klf4]
+    tissue: retina
+    outcome: "Phase 1: safe through day 56, 2 of 3 with visual field improvement"
+  - name: "OSKM full reprogramming"
+    factors: [oct4, sox2, klf4, myc]
+    tissue: fibroblasts
+    outcome: "iPSCs, identity erased, teratoma risk"
+  - name: "UBX0101 knee osteoarthritis"
+    factors: []
+    tissue: knee
+    outcome: "Phase 2 failed, no difference from placebo on WOMAC pain"
+  - name: "UBX1325 diabetic macular edema"
+    factors: []
+    tissue: eye
+    outcome: "Phase 2b: +5.2 letters at 24 weeks, primary endpoint missed"
+
+training:
+  steps: 800
+  batch_size: 16
+  lr: 0.001
+  min_lr: 0.0001
+  warmup_steps: 50
+  weight_decay: 0.01
+  grad_clip: 1.0
+  val_frac: 0.05
+  log_every: 50
+  eval_every: 200
+
+output_dir: model/yamanaka-v0.1
+seed: 42

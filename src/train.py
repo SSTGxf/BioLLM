@@ -1,0 +1,232 @@
+"""Train BioLLM from a YAML config.
+
+Usage:
+    python src/train.py --config configs/sinclair.yaml
+    python src/train.py --config configs/yamanaka.yaml
+
+The config picks the model (Sinclair or Yamanaka), the tokenizer
+(BPE text or amino acid FASTA), the data files, and every training
+hyperparameter. One codebase, two models.
+
+What it saves, in the config's output_dir:
+    checkpoint.pt      best-validation checkpoint (full training state)
+    final.pt           checkpoint at the end of training
+    tokenizer.json     the exact tokenizer used (BPE merges or the
+                       fixed amino acid vocab marker)
+    config.yaml        a copy of the config this run used
+    train_log.jsonl    one JSON object per logged step
+    train.log          human-readable log
+
+If the checkpoint is too large for GitHub, it is not pushed: see
+README.md. The Hugging Face package is written by
+src/package_hf.py after training.
+"""
+
+import argparse
+import json
+import math
+import os
+import shutil
+import sys
+import time
+
+import numpy as np
+import torch
+import yaml
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from src.model import build_model, count_parameters
+from src.tokenizer import (
+    AminoAcidTokenizer,
+    BPETokenizer,
+    parse_fasta,
+)
+
+
+def load_config(path):
+    with open(path, encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def build_tokenizer(cfg, root):
+    """Build or load the tokenizer for this config."""
+    tok_cfg = cfg["tokenizer"]
+    out_dir = os.path.join(root, cfg["output_dir"])
+    os.makedirs(out_dir, exist_ok=True)
+    tok_path = os.path.join(out_dir, "tokenizer.json")
+
+    if tok_cfg["type"] == "bpe":
+        if os.path.exists(tok_path):
+            print(f"loading existing BPE tokenizer from {tok_path}")
+            return BPETokenizer.load(tok_path)
+        corpus_path = os.path.join(root, cfg["data"]["corpus"])
+        print(f"training BPE tokenizer on {corpus_path} ...")
+        with open(corpus_path, encoding="utf-8") as f:
+            text = f.read()
+        tok = BPETokenizer.train(text, vocab_size=tok_cfg["vocab_size"])
+        tok.save(tok_path)
+        print(f"BPE vocab size: {tok.vocab_size}")
+        return tok
+
+    if tok_cfg["type"] == "amino_acid":
+        tok = AminoAcidTokenizer()
+        tok.save(tok_path)
+        print(f"amino acid vocab size: {tok.vocab_size}")
+        return tok
+
+    raise ValueError(f"unknown tokenizer type: {tok_cfg['type']}")
+
+
+def encode_data(cfg, tok, root):
+    """Encode the training data into one long token array."""
+    if cfg["tokenizer"]["type"] == "bpe":
+        corpus_path = os.path.join(root, cfg["data"]["corpus"])
+        with open(corpus_path, encoding="utf-8") as f:
+            text = f.read()
+        print(f"encoding {len(text):,} chars of text ...")
+        ids = np.array(tok.encode(text), dtype=np.int32)
+    else:
+        ids_list = []
+        for rel in cfg["data"]["fasta_files"]:
+            path = os.path.join(root, rel)
+            n = 0
+            for header, seq in parse_fasta(path):
+                ids_list.extend(tok.encode_sequence(seq))
+                ids_list.append(tok.eos_id)
+                n += 1
+            print(f"  {rel}: {n} sequences")
+        ids = np.array(ids_list, dtype=np.int32)
+    print(f"encoded {len(ids):,} tokens")
+    return ids
+
+
+def get_batch(data, block_size, batch_size, device):
+    ix = torch.randint(len(data) - block_size, (batch_size,))
+    x = torch.stack([torch.from_numpy(data[i:i + block_size].astype(np.int64))
+                     for i in ix])
+    y = torch.stack([torch.from_numpy(data[i + 1:i + 1 + block_size].astype(np.int64))
+                     for i in ix])
+    return x.to(device), y.to(device)
+
+
+@torch.no_grad()
+def evaluate(model, data, block_size, batch_size, device, n_batches=20):
+    model.eval()
+    losses = []
+    for _ in range(n_batches):
+        x, y = get_batch(data, block_size, batch_size, device)
+        _, loss = model(x, y)
+        losses.append(loss.item())
+    model.train()
+    return float(np.mean(losses))
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Train BioLLM from a config")
+    ap.add_argument("--config", required=True, help="path to a YAML config")
+    ap.add_argument("--steps", type=int, default=None,
+                    help="override training steps from the config")
+    args = ap.parse_args()
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    cfg = load_config(args.config)
+    name = cfg["name"]
+    t = cfg["training"]
+    steps = args.steps if args.steps is not None else t["steps"]
+
+    torch.manual_seed(cfg.get("seed", 42))
+    torch.set_num_threads(max(1, os.cpu_count() or 1))
+    device = "cpu"
+    print(f"=== training {name} ({cfg['description']}) ===")
+    print(f"device: {device}, steps: {steps}")
+
+    tok = build_tokenizer(cfg, root)
+    cfg["model"]["vocab_size"] = tok.vocab_size
+    out_dir = os.path.join(root, cfg["output_dir"])
+    shutil.copy(args.config, os.path.join(out_dir, "config.yaml"))
+
+    data = encode_data(cfg, tok, root)
+    n_val = int(len(data) * t.get("val_frac", 0.05))
+    train_data, val_data = data[:-n_val], data[-n_val:]
+    print(f"train tokens: {len(train_data):,}, val tokens: {len(val_data):,}")
+
+    model = build_model(cfg)
+    print(f"parameters: {count_parameters(model):,}")
+    model.to(device)
+    model.train()
+
+    opt = torch.optim.AdamW(
+        model.parameters(),
+        lr=t["lr"],
+        weight_decay=t.get("weight_decay", 0.01),
+        betas=(0.9, 0.95),
+    )
+
+    def lr_at(step):
+        warmup = t.get("warmup_steps", 50)
+        if step < warmup:
+            return t["lr"] * step / max(1, warmup)
+        progress = (step - warmup) / max(1, steps - warmup)
+        cosine = 0.5 * (1 + math.cos(math.pi * min(1.0, progress)))
+        return t["min_lr"] + (t["lr"] - t["min_lr"]) * cosine
+
+    log_path = os.path.join(out_dir, "train_log.jsonl")
+    jsonl = open(log_path, "w", encoding="utf-8")
+    best_val = float("inf")
+    t0 = time.time()
+    block = cfg["model"]["block_size"]
+    batch = t["batch_size"]
+
+    for step in range(1, steps + 1):
+        lr = lr_at(step)
+        for g in opt.param_groups:
+            g["lr"] = lr
+        x, y = get_batch(train_data, block, batch, device)
+        _, loss = model(x, y)
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), t.get("grad_clip", 1.0))
+        opt.step()
+
+        if step % t.get("log_every", 25) == 0 or step == 1:
+            elapsed = time.time() - t0
+            rec = {"step": step, "loss": round(loss.item(), 4),
+                   "lr": round(lr, 6), "elapsed_s": round(elapsed, 1),
+                   "s_per_step": round(elapsed / step, 3)}
+            print(f"step {step}/{steps} loss {rec['loss']} "
+                  f"lr {rec['lr']} ({rec['s_per_step']} s/step)", flush=True)
+            jsonl.write(json.dumps(rec) + "\n")
+            jsonl.flush()
+
+        if step % t.get("eval_every", 100) == 0 or step == steps:
+            val = evaluate(model, val_data, block, batch, device)
+            rec = {"step": step, "val_loss": round(val, 4)}
+            print(f"  eval step {step}: val_loss {val:.4f}", flush=True)
+            jsonl.write(json.dumps(rec) + "\n")
+            jsonl.flush()
+            if val < best_val:
+                best_val = val
+                torch.save({
+                    "model_state": model.state_dict(),
+                    "config": cfg,
+                    "step": step,
+                    "val_loss": val,
+                }, os.path.join(out_dir, "checkpoint.pt"))
+                print(f"  saved best checkpoint (val {val:.4f})")
+
+    torch.save({
+        "model_state": model.state_dict(),
+        "config": cfg,
+        "step": steps,
+        "val_loss": best_val,
+    }, os.path.join(out_dir, "final.pt"))
+    jsonl.close()
+    with open(os.path.join(out_dir, "train.log"), "w", encoding="utf-8") as f:
+        f.write(f"{name}: {steps} steps, best val loss {best_val:.4f}\n")
+    print(f"=== done: best val loss {best_val:.4f} ===")
+    print(f"checkpoint: {os.path.join(out_dir, 'checkpoint.pt')}")
+
+
+if __name__ == "__main__":
+    main()
