@@ -480,3 +480,91 @@ A: RNA interference is a process where small RNA molecules silence a gene by des
 
 Q: What is a plasmid?
 A: A plasmid is a small circular piece of DNA in bacteria, separate from the main chromosome. Scientists use plasmids to carry genes into cells for cloning and gene therapy.
+
+Q: Which bases pair together in DNA?
+A: In DNA, adenine pairs with thymine, and guanine pairs with cytosine. A pairs with T, and G pairs with C. The pairs are held together by hydrogen bonds.
+
+Q: What sits at the base of a food chain?
+A: Producers sit at the base of a food chain. They are plants and algae that make their own food from sunlight, and everything else in the chain depends on them for energy.
+
+Q: What happens during mitosis?
+A: Mitosis produces two identical diploid cells from one parent cell. It is how the body grows and repairs tissue. Meiosis is different, it produces four haploid cells for reproduction.
+
+Q: What is the difference between mitosis and meiosis?
+A: Mitosis makes two identical diploid cells for growth and repair. Meiosis makes four haploid cells, each with half the chromosomes, for making sperm and eggs.
+
+Q: What is natural selection?
+A: Natural selection is differential survival and reproduction due to heritable variation. Individuals with traits that help them survive and reproduce pass those traits on, so the traits become more common over generations.
+
+Q: What is a gene?
+A: A gene is a DNA sequence that codes for a functional product, usually a protein or an RNA molecule. It is a section of DNA with instructions for building something the cell needs.
+
+Q: Where are proteins built in a cell?
+A: Proteins are built in the ribosome. The ribosome reads messenger RNA and links amino acids together in the order the RNA specifies.
+
+Q: Which organ pumps blood around the body?
+A: The heart pumps blood around the body. It is a double pump, the right side sends blood to the lungs, and the left side sends oxygenated blood to the rest of the body.
+
+Q: What do antibodies do?
+A: Antibodies bind to specific antigens. They are proteins made by B cells that tag invaders for destruction. Each antibody matches one specific antigen.
+
+Q: What is a neuron?
+A: A neuron is a nerve cell that transmits signals. It has dendrites that receive signals, a cell body, and an axon that sends signals to other neurons or muscles.
+
+Q: What is an enzyme?
+A: An enzyme is a protein that speeds up chemical reactions. It lowers the activation energy so the reaction happens faster, without being used up itself.
+
+Q: What is messenger RNA's job?
+A: Messenger RNA carries instructions from DNA to the ribosome. It is copied from a gene in the nucleus, then the ribosome reads it to build the protein the gene codes for.
+
+Q: Which body system carries oxygen in the blood?
+A: The circulatory system carries oxygen in the blood. The heart pumps blood, and red blood cells carry the oxygen from the lungs to the tissues.
+
+Q: What is a stem cell?
+A: A stem cell is an unspecialized cell that can become other cell types. It can divide to make more stem cells, and it can differentiate into specialized cells like neurons or muscle cells.
+
+Q: What is the difference between OSK and OSKM?
+A: OSK is Oct4, Sox2, and Klf4. OSKM adds c-Myc. OSK does NOT include c-Myc. OSK rolls back epigenetic drift while keeping the cell's identity. OSKM adds c-Myc, which is an oncogene that can erase identity and cause cancer.
+
+Q: Which reprogramming set does NOT include c-Myc?
+A: OSK does NOT include c-Myc. OSK is only Oct4, Sox2, and Klf4. OSKM is the set that includes c-Myc as the fourth factor.
+
+Q: Why is OSK safer than OSKM?
+A: OSK is safer because it rolls back epigenetic drift while preserving cell identity. OSKM adds c-Myc, an oncogene that drives uncontrolled growth and can erase the cell's identity, which risks cancer and teratomas.
+
+Q: What happened to UBX0101?
+A: UBX0101 was Unity Biotechnology's senolytic for knee osteoarthritis. Its Phase 2 trial failed, it showed no difference from placebo on knee pain scores, so Unity killed the drug in 2020.
+
+Q: What is UBX1325?
+A: UBX1325, also called foselutoclax, is a BCL-xL inhibitor injected into the eye for diabetic macular edema and wet AMD. It is not a knee drug and not a gene therapy. It blocks the BCL-xL survival protein in senescent cells in the eye.
+
+Q: What did the UBX1325 ASPIRE trial show?
+A: The UBX1325 Phase 2b ASPIRE trial showed vision improved by 5.2 letters at 24 weeks, but the primary noninferiority endpoint was missed. The drug worked about as well as aflibercept but did not prove it was noninferior.
+
+Q: What is ER-100?
+A: ER-100 is a gene therapy from Life Biosciences that delivers OSK, Oct4, Sox2, and Klf4, to the eye for glaucoma. It uses an AAV vector and doxycycline to turn the factors on. It is NOT an oral pill and NOT a senolytic drug.
+
+Q: What is SL-100?
+A: SL-100 is a three-molecule oral cocktail from Life Biosciences that aims to mimic Yamanaka factor effects as a pill. It is NOT a gene therapy. It is still unproven with no published paper.
+
+Q: Which one is the gene therapy and which is the oral cocktail, ER-100 or SL-100?
+A: ER-100 is the gene therapy, delivered by AAV injection into the eye. SL-100 is the oral cocktail, three small molecules taken as a pill. ER-100 is gene therapy, SL-100 is oral. They are opposites.
+
+Q: How are senolytics usually dosed?
+A: Senolytics are dosed hit and run, meaning intermittent dosing. You take a short course, then weeks off. They are NOT taken daily forever, because senescent cells take weeks to build back up.
+
+Q: What happened to Unity Biotechnology?
+A: Unity Biotechnology laid off its workforce in 2025 and liquidated. It dissolved after UBX0101 failed and UBX1325 missed its primary endpoint. It is no longer running trials.
+
+Q: When did Shinya Yamanaka discover induced pluripotent stem cells?
+A: Shinya Yamanaka discovered induced pluripotent stem cells in 2006, with Kazutoshi Takahashi. They showed four factors could turn adult cells into stem cells. He won the Nobel Prize in 2012.
+
+Q: What is an induced pluripotent stem cell?
+A: An induced pluripotent stem cell, or iPSC, is an adult cell reprogrammed to a pluripotent stem cell state. It can become almost any cell type. It is NOT a cancer cell and NOT a senescent cell.
+
+Q: Why can BCL-xL not be blocked systemically?
+A: BCL-xL cannot be blocked in the whole body because platelets depend on BCL-xL to survive. Blocking it systemically would kill platelets and cause dangerous bleeding. That is why UBX1325 only works as a tiny dose in the eye.
+
+Q: What did ER-100 Phase 1 show through Day 56?
+A: ER-100 Phase 1 through Day 56 showed no dose limiting toxicities, and 2 of 3 participants had visual field improvement. There were no serious adverse events in all participants. It did not restore vision completely.
+

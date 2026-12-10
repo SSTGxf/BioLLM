@@ -24,7 +24,7 @@ DATA = HERE
 
 OPENSTAX_TARGET_CHARS = 3_000_000
 NOTES_REPEAT = 6
-QA_REPEAT = 8
+QA_REPEAT = 16
 
 
 def clean_openstax(raw):
