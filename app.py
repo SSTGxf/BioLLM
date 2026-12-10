@@ -2,6 +2,14 @@ from pathlib import Path
 import os
 import subprocess
 import sys
+
+# Some environments set NO_PROXY with bracketed IPv6 entries that
+# crash httpx, which Gradio imports at startup. Restricting
+# NO_PROXY to localhost avoids that without touching the proxy
+# itself. Harmless on Windows, where this is normally not set.
+os.environ["NO_PROXY"] = "localhost,127.0.0.1"
+os.environ["no_proxy"] = "localhost,127.0.0.1"
+
 import gradio as gr
 
 ROOT = Path(__file__).resolve().parent
@@ -40,9 +48,8 @@ SYSTEM_PROMPT = (
 def call_local_model(prompt: str) -> str:
     if not GENERATOR.is_file():
         raise RuntimeError(
-            "The BioLLM local model is not present in this checkout. The public GitHub "
-            "repository currently contains README.md and LICENSE only; it does not include "
-            "src/generate.py or model weights. Add the model files to enable local inference."
+            "The BioLLM local model is not present in this checkout. "
+            "Add src/generate.py and its model files to enable local inference."
         )
     run = subprocess.run(
         [sys.executable, str(GENERATOR), "--prompt", prompt],

@@ -1,124 +1,307 @@
 # BioLLM
 
-![BioLLM logo](assets/logo.png)
+Two small transformer language models trained from scratch on
+biology, built to learn from. **Sinclair** studies biology and
+answers questions. **Yamanaka** works on protein sequences and
+research. One shared codebase, two configs, two vocabularies.
 
-A biological large language model, built from scratch for biology learning.
+This is a real "build your own LLM" project: the models, the
+tokenizers, the training loop, and the data pipelines are all in
+this repo, written from scratch in PyTorch. There is no imported
+model. Everything they know comes from the data in `data/`.
 
-BioLLM is a transformer language model trained on biology text, from cell biology to longevity science. It is built to help people learn biology, explain concepts, answer questions, and explore topics from molecular biology to aging research. It is a real model, trained on real biology data, not a wrapper around someone else's model.
+**BIOLOGY, UNDERSTOOD.** That is the tagline, and the honest
+version of it is: a small model that answers introductory
+biology cleanly, says what it does not know, and gets better
+every time a user corrects it.
 
 ## The two models
 
-BioLLM is two models, named after the two scientists who define this field.
+| | Sinclair | Yamanaka |
+|---|---|---|
+| Job | Studying and learning | Deep research |
+| Input | English text | Amino acid sequences (FASTA) |
+| Tokenizer | BPE, 8,000 tokens | Fixed amino acid vocab, 25 tokens |
+| Config | `configs/sinclair.yaml` | `configs/yamanaka.yaml` |
+| Status | **v0.1, shipping first** | Phase 3, after Sinclair |
 
-**Sinclair** is the studying and learning model. Named after David Sinclair, the longevity researcher behind epigenetic reprogramming, ER-100, and SL-100. Sinclair helps you learn biology, understand concepts, and study aging science.
+**Sinclair v0.1** does ONE job: answer introductory biology and
+longevity concepts cleanly, without hallucinating. Accuracy over
+breadth. It is a ~50M parameter decoder-only transformer trained
+on 3.36M characters of biology text.
 
-**Yamanaka** is the deep research model. Named after Shinya Yamanaka, who discovered that four factors (OSK plus c-Myc) can reprogram adult cells into stem cells, winning the 2012 Nobel Prize. Yamanaka goes deeper, working on protein sequences (FASTA amino acid vocab) to learn sequence patterns, generating hypotheses, suggesting experiments, and reasoning about outcomes. It is given what it needs to do the work: real protein sequence data (UniProt, PDB), pathway data (KEGG, Reactome), experimental outcome data, and tool integration with external simulators and structure predictors (ESMFold, AlphaFold), so it can call real tools instead of guessing. It is built to actually run scenarios and predict outcomes, not just talk about them.
+**Yamanaka** is the research model. It works on amino acid
+sequences to learn real protein sequence patterns, like a protein
+transformer, and it reasons with a tool layer that queries real
+biological databases instead of guessing. It is not just a text
+model, and it is not a magic simulator either: a text-only
+decoder cannot reliably simulate cellular pathways or predict
+experimental outcomes on its own. Yamanaka generates hypotheses,
+suggests experiments, and reasons about sequences and outcomes
+alongside external tools. See `docs/TOOLS.md` and the roadmap
+below.
 
-Sinclair is being built now. Yamanaka is planned next.
+## What it is NOT
 
-## What it is
+- **Not GPT-level.** 50M parameters is about 0.03% of GPT-3. It
+  will not reason, it will not reliably answer hard questions,
+  and it will sometimes produce confident nonsense.
+- **Not a wrapper.** The local models do not call another model
+  or API. They are trained from scratch, which is why they are
+  small. (The Gradio UI has an optional OpenAI fallback if you
+  set `OPENAI_API_KEY`, and it says so honestly when no model is
+  connected.)
+- **Not a medical tool.** Do not use its answers for health
+  decisions. It is a learning project. Verify anything important
+  against a real source.
+- **Not a simulator.** Yamanaka's pathway simulator is a Boolean
+  teaching model, not a kinetic simulation, and its sequence
+  model does not predict experimental outcomes. The tool layer
+  grounds answers in real data; it does not replace experiments.
 
-BioLLM is a decoder-only transformer, trained from scratch on a curated biology corpus. The corpus covers the full breadth of biology:
+## Quick start
 
-- Cell biology, structure, organelles, membranes, transport
-- Molecular biology, DNA, RNA, transcription, translation, replication
-- Genetics, inheritance, mutations, genomics, epigenetics
-- Biochemistry, metabolism, enzymes, pathways, energetics
-- Anatomy and physiology, organ systems, homeostasis
-- Evolution, natural selection, speciation, phylogenetics
-- Ecology, ecosystems, populations, biodiversity
-- Microbiology, bacteria, viruses, fungi, pathogens
-- Immunology, innate and adaptive immunity, antibodies, vaccines
-- Neuroscience, neurons, synapses, brain systems
-- Developmental biology, embryogenesis, stem cells, differentiation
-- Plant biology, photosynthesis, plant physiology
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 
-Plus deep coverage of longevity and aging science:
+# Ask Sinclair a question (uses the trained checkpoint)
+python src/generate.py --config configs/sinclair.yaml --qa "What is a senescent cell?"
 
-- Epigenetic reprogramming, Yamanaka factors (OSK and OSKM)
-- Senolytics, senescent cell clearance, dasatinib plus quercetin, fisetin
-- ER-100 and SL-100, Life Biosciences gene therapy and oral reprogramming
-- UBX0101 and UBX1325, Unity Biotechnology, BCL-xL inhibition
-- DNA methylation, epigenetic clocks, aging hallmarks
-- Stem cells, iPSCs, regenerative medicine
+# Complete a prompt
+python src/generate.py --config configs/sinclair.yaml --prompt "Photosynthesis is" --mode complete --tokens 200
 
-## What it is not
+# Interactive Q and A
+python src/generate.py --config configs/sinclair.yaml --interactive
+```
 
-BioLLM is a small educational model, not a replacement for a large general LLM. It is honest about its limits:
+## Web UI
 
-- It is trained on a focused biology corpus, not the whole internet
-- It can make mistakes, hallucinate facts, and give incomplete answers
-- It is not medical advice, do not use it to diagnose or treat anything
-- It is not a substitute for textbooks, peer reviewed research, or a teacher
-- Its knowledge is limited to what was in the training data
+```bash
+python app.py
+```
 
-Use it to learn, explore, and get explanations, then verify important facts against reliable sources.
+Then open http://127.0.0.1:7860. Dark purple design, chat with
+Sinclair, a Research Focus selector that actually changes what
+the model is asked, four action buttons (Quick Facts, Learn
+More, Get Insights, Explore Ideas), and a Yamanaka Research
+view (Beta). On Windows, double-click `start-windows.bat`, or
+follow `README-WINDOWS.txt`.
+
+The UI prefers the local model: it runs `src/generate.py` as a
+subprocess and takes its stdout as the answer. If the local
+model files are missing, it falls back to the OpenAI API when
+`OPENAI_API_KEY` is set, and honestly says no model is connected
+when neither is available. It will not invent answers.
+
+## Benchmark: Sinclair v0.1
+
+A curated 40-question multiple choice benchmark (20 general
+biology, 20 longevity), in
+`data/benchmark/biology_qa_benchmark.json`. The model is scored
+by which option it finds most likely, not by free generation.
+Run it with:
+
+```bash
+python src/evaluate.py --config configs/sinclair.yaml --baseline
+```
+
+<!-- BENCHMARK_TABLE_START -->
+| Model | Accuracy | Baseline (untrained) |
+|---|---|---|
+| Sinclair v0.1 | _training in progress, numbers go here_ | _training in progress_ |
+
+Chance is 25%. The table is filled in from
+`data/benchmark/results_sinclair_v0.1.md` once training finishes.
+<!-- BENCHMARK_TABLE_END -->
+
+The benchmark includes trap questions for the known failure
+modes: OSK vs OSKM, UBX0101 vs UBX1325, ER-100 vs SL-100. Those
+are the exact confusions Phase 2 is built to fix.
+
+## Project layout
+
+```
+BioLLM/
+  README.md                  this file
+  LICENSE                    GPL-3.0
+  requirements.txt           torch, numpy, pyyaml, gradio, openai
+  app.py                     Gradio web UI (purple design)
+  start-windows.bat          Windows one-click start
+  README-WINDOWS.txt         Windows quick start
+  assets/
+    logo.png                 official BioLLM logo (Neon Orbit, 1536x1024)
+    biollm-logo.svg          logo used by the web UI
+  configs/
+    sinclair.yaml            Sinclair: BPE text, learning model
+    yamanaka.yaml            Yamanaka: amino acid sequences, research model
+  data/
+    corpus.txt               Sinclair training corpus (~3.4 MB)
+    qa_pairs.txt             161 hand-written Q and A pairs
+    build_corpus.py          builds corpus.txt from the sources
+    benchmark/               40-question Q and A benchmark and results
+    corrections/             user corrections, become v0.2 training pairs
+    yamanaka/                UniProt, PDB, KEGG, Reactome, experiment outcomes
+    build_yamanaka.py        pulls the Yamanaka data sources
+    README.md                every source, license, and coverage
+  src/
+    model.py                 shared decoder-only transformer
+    tokenizer.py             unified tokenizer: BPE text + amino acid FASTA
+    train.py                 training loop, driven by --config
+    generate.py              text completion, Q and A, sequence extension
+    evaluate.py              benchmark runner (trained vs untrained)
+    feedback.py              corrections -> v0.2 training pairs
+    tools.py                 Yamanaka tool layer (PubMed, UniProt, GEO, ...)
+    package_hf.py            builds the Hugging Face package
+  model/
+    sinclair-v0.1/           Sinclair checkpoint, tokenizer, training log
+    yamanaka-v0.1/           Yamanaka checkpoint (Phase 3)
+  docs/
+    ARCHITECTURE.md          how the models work
+    DATA.md                  how the data is shaped
+    TRAINING.md              how to train, run history, reading the loss
+    FLYWHEEL.md              Phase 2: mistakes -> training pairs
+    TOOLS.md                 Phase 3: the Yamanaka tool layer
+  examples/
+    samples.md               real sample prompts and outputs
+    prompts.txt              prompts to try
+```
 
 ## How it works
 
-BioLLM is a decoder-only transformer, implemented in PyTorch. It is trained on tokenized biology text, learning to predict the next token. The training data is a mix of textbook text, explanatory passages, and question and answer pairs, so the model learns both to explain concepts and to answer direct questions.
+Both models predict the next token given the tokens before it.
+Training shows them millions of tokens and adjusts the weights
+to make the real next token more likely. After training,
+generation feeds a prompt in and samples tokens one at a time.
 
-The architecture:
+- **Sinclair tokenizer:** BPE learned from the corpus, 8,000
+  tokens. Common biology words like "mitochondria" become
+  single tokens instead of 12 characters.
+- **Yamanaka tokenizer:** fixed 25-token vocabulary, the 20
+  standard amino acids plus 5 special tokens. Reads FASTA
+  directly.
+- **Architecture:** one shared decoder-only transformer.
+  Sinclair: 10 layers, 10 heads, 640 wide, 128 tokens of
+  context, dropout 0.1, output head tied to the input embedding.
+  Yamanaka: 6 layers, 4 heads, 256 wide. See
+  `docs/ARCHITECTURE.md`.
+- **Training:** AdamW, cosine learning rate decay, cross-entropy
+  loss, 95/5 train/validation split. One command per model:
+  `python src/train.py --config configs/sinclair.yaml`.
+  See `docs/TRAINING.md`.
 
-- Transformer decoder, multi-layer, multi-head attention
-- Positional encoding, layer normalization, dropout
-- Trained with cross entropy loss on next token prediction
-- Inference by autoregressive generation from a prompt
+## Data
+
+| Source | Characters | License |
+|---|---|---|
+| OpenStax Biology 2e (sampled across all 47 chapters) | 3,000,094 | CC BY 4.0 |
+| Longevity biology notes (Seth's own writing, 6x) | 96,870 | GPL-3.0 |
+| Q and A pairs (161 pairs, 8x) | 261,968 | GPL-3.0 |
+| **Total (Sinclair corpus)** | **3,358,964** | |
+
+Yamanaka data is separate: 15 reprogramming-factor proteins
+plus 300 reviewed human proteins from UniProt, PDB structures,
+KEGG and Reactome pathway data, and 20 curated experiment
+outcomes. Full details are in `data/README.md`. To rebuild:
+
+```bash
+python data/build_corpus.py      # Sinclair corpus
+python data/build_yamanaka.py    # Yamanaka data (needs the network)
+```
+
+## Training your own
+
+```bash
+# Sinclair v0.1 (~50M params, ~90 min per 500 steps on CPU)
+python src/train.py --config configs/sinclair.yaml
+
+# Quick smoke test (finishes in about a minute)
+python src/train.py --config configs/sinclair.yaml --steps 20
+
+# Yamanaka (Phase 3, small model, fast)
+python src/train.py --config configs/yamanaka.yaml
+```
+
+See `docs/TRAINING.md` for time estimates, how to read the
+loss, and the run history.
+
+## Results
+
+Real sample outputs, unedited, are in `examples/samples.md`.
+
+### Sinclair v0.1 — 50M model, 500 steps, CPU (Dec 10, 2026)
+
+- Final training loss and best validation loss: see
+  `model/sinclair-v0.1/train_log.jsonl` and
+  `examples/samples.md`.
+- What it can do: complete biology sentences, use biology
+  vocabulary correctly, answer short questions in the `Q: / A:`
+  format it was trained on, especially the repeated Q and A pairs.
+- What it cannot do yet: hold a long answer together, answer
+  questions it has not seen, or reason. Longer outputs drift.
+- The honest summary: 500 steps is a fraction of one epoch on
+  this corpus. The model learned the shape of biology text. Give
+  it a GPU and a few thousand steps and it gets much better.
+
+## The trained checkpoint and Hugging Face
+
+`model/sinclair-v0.1/checkpoint.pt` is the best-validation-loss
+checkpoint (49M parameters, about 200 MB in fp32). It is **not**
+in this repo because GitHub rejects files over 100 MB. To use it,
+train it yourself with the command above, or download it from
+Hugging Face:
+
+```bash
+python src/package_hf.py --config configs/sinclair.yaml
+# then upload model/sinclair-v0.1/hf/ to Hugging Face,
+# or: python src/package_hf.py --config configs/sinclair.yaml --upload
+```
+
+The tokenizer (`model/sinclair-v0.1/tokenizer.json`) is small and
+is included in the repo, so inference works as soon as you have
+weights.
 
 ## Roadmap
 
-**Phase 1, Ship Sinclair v0.1 first.** Tight scope, rock-solid at answering introductory biology and longevity concepts cleanly without hallucinating. Weights published to Hugging Face, with a one-command CLI and a lightweight Gradio web UI so anyone can test it in under two minutes. A transparent evaluation table in this README shows Sinclair's accuracy on a curated biology and longevity Q and A benchmark versus its untrained baseline.
+**Phase 1: Ship Sinclair v0.1 first.** Tight scope, one clear
+job, Hugging Face weights, a one-command CLI and the Gradio UI,
+and a benchmark that proves what it can do against its untrained
+baseline. This is where the project is now.
 
-**Phase 2, Build a data flywheel from real usage.** Log where Sinclair stumbles or confuses pathways, for example mixing up UBX0101 vs UBX1325 or OSK vs OSKM. Every bad answer becomes a high-value curated Q and A pair for Sinclair v0.2, steadily raising reliability without needing massive compute.
+**Phase 2: Data flywheel from real usage.** The UI logs where
+Sinclair stumbles (mixing up UBX0101 vs UBX1325, OSK vs OSKM),
+and every bad answer becomes a curated Q and A pair for v0.2.
+See `docs/FLYWHEEL.md` and `src/feedback.py`. Reliability goes
+up without massive compute.
 
-**Phase 3, Bridge into Yamanaka pragmatically.** Start with tool-augmented reasoning, give Yamanaka the ability to query real biological databases (PubMed, UniProt, Gene Expression Omnibus) and run Python pathway simulations, so users get grounded, verifiable outputs right away. Then layer in sequence and epigenomic modeling, integrating fine-tuned open-weight biological encoders (like Geneformer or ESM-2) for gene expression and perturbation predictions.
+**Phase 3: Bridge into Yamanaka pragmatically.** Tool-augmented
+reasoning first: Yamanaka queries PubMed, UniProt and GEO, and
+runs Python pathway simulations, so users get grounded,
+verifiable outputs right away (`src/tools.py`, `docs/TOOLS.md`).
+Sequence and epigenomic modeling second: the amino acid model
+trained on UniProt, PDB, KEGG and Reactome data, and later
+fine-tuned open-weight biological encoders (ESM-2, Geneformer)
+for gene expression and perturbation predictions.
 
-## Data sources
+## What to learn from this
 
-The training corpus is built from sources that are legal to use and redistribute:
-
-- OpenStax Biology 2e, CC-BY licensed textbook, the backbone of the corpus
-- Seth's longevity biology notes, original writing on aging science
-- Curated biology question and answer pairs, written for this project
-- Public domain and openly licensed biology text
-
-See `data/README.md` for the full list of sources, what each one covers, and the license for each.
-
-## Status
-
-BioLLM is under active development. The initial version is a small model trained on a focused corpus. The goal is to grow it into a more detailed and capable biology model over time, with a larger corpus, a larger model, and longer training.
-
-## Usage
-
-Train the model:
-
-```bash
-pip install -r requirements.txt
-python src/train.py
-```
-
-Generate biology text:
-
-```bash
-python src/generate.py --prompt "What is epigenetic reprogramming?"
-```
-
-Ask a biology question:
-
-```bash
-python src/generate.py --prompt "Q: What do senolytics do? A:"
-```
-
-See `docs/` for the architecture notes, data notes, and training guide.
+- **How tokenization works:** open `src/tokenizer.py`. BPE and
+  amino acid tokenizers in one module.
+- **How attention works:** open `src/model.py`, the transformer
+  is about 150 lines.
+- **How training works:** open `src/train.py`, the loop is plain
+  AdamW and cross-entropy, driven by a YAML config.
+- **How data shapes a model:** change `data/qa_pairs.txt`,
+  rebuild, retrain, and watch the outputs change. The model is
+  only as good as its data.
+- **How evaluation works:** open `src/evaluate.py`. A small
+  model is measured by likelihood on multiple choice, not by
+  vibes.
 
 ## License
 
-GNU General Public License v3.0. See `LICENSE` for the full text. Anyone who uses, modifies, or distributes BioLLM must share their changes under the same license. Use it freely for learning, teaching, and research, but you cannot take it private.
-
-## Contributing
-
-BioLLM is open for contributions. If you want to add training data, improve the model, fix a bug, or add examples, open a pull request. Good contributions include accurate biology content, clear explanations, and well sourced Q and A pairs.
-
-## Disclaimer
-
-BioLLM is an educational tool, not a medical device. It does not provide medical advice, diagnosis, or treatment. Always consult a qualified professional for medical decisions. Verify important biology facts against textbooks and peer reviewed sources.
+GPL-3.0. The OpenStax text is CC BY 4.0 with attribution in
+`data/README.md`. Everything else in this repo is original work
+under GPL-3.0, which means anyone who shares a modified version
+has to share their changes too, nothing goes private.

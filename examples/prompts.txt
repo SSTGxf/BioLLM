@@ -1,0 +1,31 @@
+# Prompts to try with BioLLM.
+# Q and A prompts work best, because the model was trained on Q: / A: pairs.
+# Completion prompts show what the model does with open-ended biology text.
+
+Q: What is a senescent cell?
+Q: What are the Yamanaka factors?
+Q: What is the difference between OSK and OSKM?
+Q: What is ER-100?
+Q: What is a senolytic?
+Q: What was UBX0101?
+Q: Why can BCL-xL not be blocked in the whole body?
+Q: What is DNA methylation?
+Q: What is an epigenetic clock?
+Q: What is photosynthesis?
+Q: What is a mitochondrion?
+Q: What is natural selection?
+Q: How does DNA replication work?
+Q: What is CRISPR?
+Q: What is the difference between innate and adaptive immunity?
+Q: What is a neuron?
+Q: What is an action potential?
+Q: What is the carbon cycle?
+Q: What is antibiotic resistance?
+Q: What is a stem cell?
+
+Photosynthesis is
+The mitochondrion is
+DNA replication begins when
+In evolution, natural selection
+The immune system protects the body by
+Senescent cells are
