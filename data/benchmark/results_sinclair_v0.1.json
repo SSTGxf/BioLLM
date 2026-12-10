@@ -1,0 +1,608 @@
+{
+  "model": "sinclair",
+  "version": "0.1",
+  "checkpoint": {
+    "step": 500,
+    "val_loss": 5.126195096969605
+  },
+  "trained": {
+    "n": 40,
+    "accuracy": 0.225,
+    "by_topic": {
+      "Cell biology": 0.5,
+      "Molecular biology": 0.0,
+      "Plant biology": 0.5,
+      "Evolution": 0.5,
+      "Genetics": 0.0,
+      "Ecology": 0.0,
+      "Anatomy and physiology": 0.0,
+      "Microbiology": 1.0,
+      "Immunology": 0.0,
+      "Neuroscience": 0.0,
+      "Biochemistry": 0.0,
+      "Developmental biology": 0.0,
+      "Longevity": 0.2
+    }
+  },
+  "trained_detail": [
+    {
+      "id": 1,
+      "topic": "Cell biology",
+      "question": "What is the main function of mitochondria?",
+      "picked": 1,
+      "correct": 1,
+      "right": true,
+      "scores": [
+        -8.562,
+        -7.552,
+        -8.855,
+        -8.026
+      ]
+    },
+    {
+      "id": 2,
+      "topic": "Molecular biology",
+      "question": "Which bases pair together in DNA?",
+      "picked": 2,
+      "correct": 0,
+      "right": false,
+      "scores": [
+        -5.413,
+        -5.347,
+        -5.184,
+        -5.543
+      ]
+    },
+    {
+      "id": 3,
+      "topic": "Plant biology",
+      "question": "Where does photosynthesis take place in a plant cell?",
+      "picked": 0,
+      "correct": 2,
+      "right": false,
+      "scores": [
+        -7.531,
+        -8.631,
+        -9.636,
+        -9.53
+      ]
+    },
+    {
+      "id": 4,
+      "topic": "Evolution",
+      "question": "What is natural selection?",
+      "picked": 0,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -7.125,
+        -8.093,
+        -7.418,
+        -10.379
+      ]
+    },
+    {
+      "id": 5,
+      "topic": "Cell biology",
+      "question": "What happens during mitosis?",
+      "picked": 0,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -6.28,
+        -6.9,
+        -7.811,
+        -6.434
+      ]
+    },
+    {
+      "id": 6,
+      "topic": "Genetics",
+      "question": "What is a gene?",
+      "picked": 0,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -4.84,
+        -5.693,
+        -5.134,
+        -6.215
+      ]
+    },
+    {
+      "id": 7,
+      "topic": "Cell biology",
+      "question": "Where are proteins built in a cell?",
+      "picked": 3,
+      "correct": 2,
+      "right": false,
+      "scores": [
+        -8.244,
+        -9.1,
+        -9.435,
+        -7.171
+      ]
+    },
+    {
+      "id": 8,
+      "topic": "Ecology",
+      "question": "What sits at the base of a food chain?",
+      "picked": 1,
+      "correct": 2,
+      "right": false,
+      "scores": [
+        -8.305,
+        -7.499,
+        -8.925,
+        -10.269
+      ]
+    },
+    {
+      "id": 9,
+      "topic": "Anatomy and physiology",
+      "question": "Which organ pumps blood around the body?",
+      "picked": 3,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -8.21,
+        -9.217,
+        -9.448,
+        -7.39
+      ]
+    },
+    {
+      "id": 10,
+      "topic": "Microbiology",
+      "question": "What are bacteria?",
+      "picked": 1,
+      "correct": 1,
+      "right": true,
+      "scores": [
+        -9.604,
+        -7.556,
+        -8.964,
+        -8.827
+      ]
+    },
+    {
+      "id": 11,
+      "topic": "Immunology",
+      "question": "What do antibodies do?",
+      "picked": 3,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -8.831,
+        -8.443,
+        -8.706,
+        -7.532
+      ]
+    },
+    {
+      "id": 12,
+      "topic": "Neuroscience",
+      "question": "What is a neuron?",
+      "picked": 2,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -5.367,
+        -7.003,
+        -4.305,
+        -5.577
+      ]
+    },
+    {
+      "id": 13,
+      "topic": "Biochemistry",
+      "question": "What is an enzyme?",
+      "picked": 1,
+      "correct": 0,
+      "right": false,
+      "scores": [
+        -6.63,
+        -6.328,
+        -7.099,
+        -6.894
+      ]
+    },
+    {
+      "id": 14,
+      "topic": "Plant biology",
+      "question": "What do plant roots do?",
+      "picked": 1,
+      "correct": 1,
+      "right": true,
+      "scores": [
+        -9.501,
+        -6.735,
+        -8.611,
+        -11.329
+      ]
+    },
+    {
+      "id": 15,
+      "topic": "Developmental biology",
+      "question": "What is a stem cell?",
+      "picked": 3,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -5.683,
+        -6.389,
+        -5.112,
+        -4.946
+      ]
+    },
+    {
+      "id": 16,
+      "topic": "Molecular biology",
+      "question": "What is messenger RNA's job?",
+      "picked": 3,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -7.281,
+        -7.307,
+        -8.603,
+        -6.46
+      ]
+    },
+    {
+      "id": 17,
+      "topic": "Anatomy and physiology",
+      "question": "Which body system carries oxygen in the blood?",
+      "picked": 0,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -6.922,
+        -7.966,
+        -7.612,
+        -7.785
+      ]
+    },
+    {
+      "id": 18,
+      "topic": "Evolution",
+      "question": "What did Darwin propose?",
+      "picked": 1,
+      "correct": 1,
+      "right": true,
+      "scores": [
+        -7.686,
+        -6.864,
+        -8.089,
+        -8.433
+      ]
+    },
+    {
+      "id": 19,
+      "topic": "Ecology",
+      "question": "What is biodiversity?",
+      "picked": 2,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -5.45,
+        -5.235,
+        -4.372,
+        -9.823
+      ]
+    },
+    {
+      "id": 20,
+      "topic": "Cell biology",
+      "question": "What surrounds a cell?",
+      "picked": 1,
+      "correct": 1,
+      "right": true,
+      "scores": [
+        -6.421,
+        -4.678,
+        -5.023,
+        -10.662
+      ]
+    },
+    {
+      "id": 21,
+      "topic": "Longevity",
+      "question": "What are the Yamanaka factors?",
+      "picked": 0,
+      "correct": 0,
+      "right": true,
+      "scores": [
+        -6.371,
+        -6.956,
+        -7.174,
+        -6.835
+      ]
+    },
+    {
+      "id": 22,
+      "topic": "Longevity",
+      "question": "Which reprogramming set does NOT include c-Myc?",
+      "picked": 2,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -9.635,
+        -8.285,
+        -6.394,
+        -7.718
+      ]
+    },
+    {
+      "id": 23,
+      "topic": "Longevity",
+      "question": "Why is c-Myc risky in reprogramming?",
+      "picked": 0,
+      "correct": 0,
+      "right": true,
+      "scores": [
+        -6.709,
+        -7.014,
+        -6.81,
+        -7.432
+      ]
+    },
+    {
+      "id": 24,
+      "topic": "Longevity",
+      "question": "What is a senescent cell?",
+      "picked": 0,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -4.983,
+        -6.996,
+        -5.14,
+        -5.972
+      ]
+    },
+    {
+      "id": 25,
+      "topic": "Longevity",
+      "question": "What do senolytics do?",
+      "picked": 0,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -6.426,
+        -7.272,
+        -8.185,
+        -9.354
+      ]
+    },
+    {
+      "id": 26,
+      "topic": "Longevity",
+      "question": "Which drug combination is a well-known senolytic?",
+      "picked": 1,
+      "correct": 0,
+      "right": false,
+      "scores": [
+        -10.205,
+        -7.327,
+        -9.267,
+        -7.705
+      ]
+    },
+    {
+      "id": 27,
+      "topic": "Longevity",
+      "question": "What happened to UBX0101, Unity's knee osteoarthritis drug?",
+      "picked": 3,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -6.985,
+        -7.927,
+        -6.866,
+        -5.84
+      ]
+    },
+    {
+      "id": 28,
+      "topic": "Longevity",
+      "question": "What is UBX1325?",
+      "picked": 3,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -9.262,
+        -6.907,
+        -8.932,
+        -6.259
+      ]
+    },
+    {
+      "id": 29,
+      "topic": "Longevity",
+      "question": "What did the UBX1325 Phase 2b ASPIRE trial show?",
+      "picked": 1,
+      "correct": 1,
+      "right": true,
+      "scores": [
+        -7.159,
+        -7.096,
+        -7.229,
+        -7.833
+      ]
+    },
+    {
+      "id": 30,
+      "topic": "Longevity",
+      "question": "What is ER-100?",
+      "picked": 3,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -8.355,
+        -6.718,
+        -7.215,
+        -6.705
+      ]
+    },
+    {
+      "id": 31,
+      "topic": "Longevity",
+      "question": "What did ER-100 Phase 1 show through Day 56?",
+      "picked": 0,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -7.551,
+        -8.107,
+        -9.354,
+        -8.229
+      ]
+    },
+    {
+      "id": 32,
+      "topic": "Longevity",
+      "question": "What is SL-100?",
+      "picked": 0,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -6.125,
+        -7.735,
+        -7.637,
+        -7.925
+      ]
+    },
+    {
+      "id": 33,
+      "topic": "Longevity",
+      "question": "Why can BCL-xL not be blocked systemically?",
+      "picked": 1,
+      "correct": 0,
+      "right": false,
+      "scores": [
+        -6.679,
+        -6.246,
+        -7.481,
+        -6.349
+      ]
+    },
+    {
+      "id": 34,
+      "topic": "Longevity",
+      "question": "What is an induced pluripotent stem cell (iPSC)?",
+      "picked": 0,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -5.207,
+        -6.846,
+        -5.512,
+        -6.22
+      ]
+    },
+    {
+      "id": 35,
+      "topic": "Longevity",
+      "question": "What do epigenetic clocks measure?",
+      "picked": 1,
+      "correct": 1,
+      "right": true,
+      "scores": [
+        -7.405,
+        -6.979,
+        -7.012,
+        -8.896
+      ]
+    },
+    {
+      "id": 36,
+      "topic": "Longevity",
+      "question": "Why is OSK safer than OSKM?",
+      "picked": 2,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -9.049,
+        -7.519,
+        -5.69,
+        -6.988
+      ]
+    },
+    {
+      "id": 37,
+      "topic": "Longevity",
+      "question": "When did Shinya Yamanaka discover induced pluripotent stem cells?",
+      "picked": 0,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -5.894,
+        -9.061,
+        -7.413,
+        -7.657
+      ]
+    },
+    {
+      "id": 38,
+      "topic": "Longevity",
+      "question": "Which one is the gene therapy and which is the oral cocktail, ER-100 or SL-100?",
+      "picked": 0,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -5.652,
+        -5.892,
+        -7.341,
+        -7.403
+      ]
+    },
+    {
+      "id": 39,
+      "topic": "Longevity",
+      "question": "How are senolytics usually dosed?",
+      "picked": 2,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -8.736,
+        -6.879,
+        -6.332,
+        -9.269
+      ]
+    },
+    {
+      "id": 40,
+      "topic": "Longevity",
+      "question": "What happened to Unity Biotechnology?",
+      "picked": 3,
+      "correct": 1,
+      "right": false,
+      "scores": [
+        -7.034,
+        -7.503,
+        -7.759,
+        -6.43
+      ]
+    }
+  ],
+  "baseline": {
+    "n": 40,
+    "accuracy": 0.225,
+    "by_topic": {
+      "Cell biology": 0.25,
+      "Molecular biology": 0.0,
+      "Plant biology": 0.0,
+      "Evolution": 0.0,
+      "Genetics": 1.0,
+      "Ecology": 0.5,
+      "Anatomy and physiology": 0.0,
+      "Microbiology": 0.0,
+      "Immunology": 0.0,
+      "Neuroscience": 0.0,
+      "Biochemistry": 0.0,
+      "Developmental biology": 1.0,
+      "Longevity": 0.25
+    }
+  }
+}
