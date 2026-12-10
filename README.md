@@ -110,10 +110,10 @@ python src/evaluate.py --config configs/sinclair.yaml --baseline
 <!-- BENCHMARK_TABLE_START -->
 | Model | Accuracy | Baseline (untrained) |
 |---|---|---|
-| Sinclair v0.1 | _training in progress, numbers go here_ | _training in progress_ |
+| Sinclair v0.1 | 22.5% (9/40) | 22.5% (9/40) |
 
-Chance is 25%. The table is filled in from
-`data/benchmark/results_sinclair_v0.1.md` once training finishes.
+Chance is 25%. v0.1 proves the pipeline works end to end, but training did not improve benchmark accuracy over the untrained baseline. Sinclair v0.2 is training with 10,000 steps and expanded data, and does not ship unless it reaches at least 45% (18/40). Full results in
+`data/benchmark/results_sinclair_v0.1.md`.
 <!-- BENCHMARK_TABLE_END -->
 
 The benchmark includes trap questions for the known failure
