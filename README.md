@@ -93,7 +93,7 @@ See `docs/` for the architecture notes, data notes, and training guide.
 
 ## License
 
-MIT License. See `LICENSE` for the full text. Use it freely for learning, teaching, and research.
+GNU General Public License v3.0. See `LICENSE` for the full text. Anyone who uses, modifies, or distributes BioLLM must share their changes under the same license. Use it freely for learning, teaching, and research, but you cannot take it private.
 
 ## Contributing
 
