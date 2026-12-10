@@ -10,7 +10,7 @@ BioLLM is two models, named after the two scientists who define this field.
 
 **Sinclair** is the studying and learning model. Named after David Sinclair, the longevity researcher behind epigenetic reprogramming, ER-100, and SL-100. Sinclair helps you learn biology, understand concepts, and study aging science.
 
-**Yamanaka** is the deep research model. Named after Shinya Yamanaka, who discovered that four factors (OSK plus c-Myc) can reprogram adult cells into stem cells, winning the 2012 Nobel Prize. Yamanaka goes deeper, working on protein sequences (FASTA amino acid vocab) to learn sequence patterns, generating hypotheses, suggesting experiments, and reasoning about outcomes. It is not a magic simulator, a text model alone cannot reliably predict experimental outcomes, it works on real sequence data and is designed to work alongside external simulation tools, not replace them.
+**Yamanaka** is the deep research model. Named after Shinya Yamanaka, who discovered that four factors (OSK plus c-Myc) can reprogram adult cells into stem cells, winning the 2012 Nobel Prize. Yamanaka goes deeper, working on protein sequences (FASTA amino acid vocab) to learn sequence patterns, generating hypotheses, suggesting experiments, and reasoning about outcomes. It is given what it needs to do the work: real protein sequence data (UniProt, PDB), pathway data (KEGG, Reactome), experimental outcome data, and tool integration with external simulators and structure predictors (ESMFold, AlphaFold), so it can call real tools instead of guessing. It is built to actually run scenarios and predict outcomes, not just talk about them.
 
 Sinclair is being built now. Yamanaka is planned next.
 
