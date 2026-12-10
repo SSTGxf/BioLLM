@@ -63,6 +63,14 @@ The architecture:
 - Trained with cross entropy loss on next token prediction
 - Inference by autoregressive generation from a prompt
 
+## Roadmap
+
+**Phase 1, Ship Sinclair v0.1 first.** Tight scope, rock-solid at answering introductory biology and longevity concepts cleanly without hallucinating. Weights published to Hugging Face, with a one-command CLI and a lightweight Gradio web UI so anyone can test it in under two minutes. A transparent evaluation table in this README shows Sinclair's accuracy on a curated biology and longevity Q and A benchmark versus its untrained baseline.
+
+**Phase 2, Build a data flywheel from real usage.** Log where Sinclair stumbles or confuses pathways, for example mixing up UBX0101 vs UBX1325 or OSK vs OSKM. Every bad answer becomes a high-value curated Q and A pair for Sinclair v0.2, steadily raising reliability without needing massive compute.
+
+**Phase 3, Bridge into Yamanaka pragmatically.** Start with tool-augmented reasoning, give Yamanaka the ability to query real biological databases (PubMed, UniProt, Gene Expression Omnibus) and run Python pathway simulations, so users get grounded, verifiable outputs right away. Then layer in sequence and epigenomic modeling, integrating fine-tuned open-weight biological encoders (like Geneformer or ESM-2) for gene expression and perturbation predictions.
+
 ## Data sources
 
 The training corpus is built from sources that are legal to use and redistribute:
