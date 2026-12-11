@@ -152,6 +152,10 @@ def main():
                     help="target textbook chars after sampling")
     ap.add_argument("--out-suffix", default="",
                     help="suffix for output files, e.g. _v04 (default: none, v0.3 files)")
+    ap.add_argument("--mechanisms", action="store_true",
+                    help="also include data/qa_mechanisms.txt mechanism and "
+                         "reasoning pairs (E002 improved knowledge representation). "
+                         "Off by default so earlier corpora reproduce exactly.")
     args = ap.parse_args()
 
     raw_path = args.textbook
@@ -181,6 +185,16 @@ def main():
     with open(qa_path, encoding="utf-8") as f:
         qa_pairs = parse_qa(f.read())
     print(f"qa: {len(qa_pairs)} pairs")
+
+    if args.mechanisms:
+        mech_path = os.path.join(DATA, "qa_mechanisms.txt")
+        if not os.path.exists(mech_path):
+            fail(f"mechanism Q and A not found: {mech_path} (required with --mechanisms)")
+        with open(mech_path, encoding="utf-8") as f:
+            mech_pairs = parse_qa(f.read())
+        print(f"mechanisms: {len(mech_pairs)} pairs (E002 knowledge representation)")
+        qa_pairs = qa_pairs + mech_pairs
+        print(f"qa total with mechanisms: {len(qa_pairs)} pairs")
 
     # --- split BEFORE repetition ---
     # Q and A: dedup by question (keep first), shuffle, hold out 10%.

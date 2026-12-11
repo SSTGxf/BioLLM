@@ -92,6 +92,21 @@ WIKIPEDIA_TITLES = [
     # Microbiology and immunology
     "Bacteria", "Virus", "Antibody", "Vaccine", "Pathogen", "Antibiotic",
     "Microbiology", "Fungus", "Archaea",
+    # Immunology expansion (E002, Dec 11: coverage was thin)
+    "Immunology", "Innate immune system", "Adaptive immune system",
+    "T cell", "B cell", "Antigen", "Cytokine", "Inflammation",
+    "Autoimmune disease", "Complement system", "Lymphocyte",
+    "Macrophage", "Allergy", "Immunodeficiency",
+    # Pharmacology (E002, Dec 11: coverage was thin)
+    "Pharmacology", "Pharmacokinetics", "Pharmacodynamics",
+    "Drug metabolism", "Bioavailability", "Biological half-life",
+    "Agonist", "Receptor antagonist", "Enzyme inhibitor",
+    "Therapeutic index", "Toxicology", "Clinical trial", "Placebo",
+    # Scientific reasoning (E002, Dec 11: coverage was thin)
+    "Scientific method", "Hypothesis", "Experiment",
+    "Correlation does not imply causation", "Statistical significance",
+    "Randomized controlled trial", "Scientific theory", "Confounding",
+    "Replication (statistics)", "Control experiment",
     # Developmental biology
     "Stem cell", "Embryo", "Cellular differentiation", "Morphogenesis",
     "Developmental biology",
@@ -112,10 +127,33 @@ BERGTROM_PAGE_URL = "https://bio.libretexts.org/Bookshelves/Cell_and_Molecular_B
 NIH_URL = "https://www.nigms.nih.gov/education/Inside-the-Cell"
 
 
-def get(url, timeout=60):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+def get(url, timeout=60, retries=6):
+    """GET with retry on HTTP 429, honouring Retry-After.
+
+    Shared egress IPs (for example Kaggle) hit Wikipedia rate limits
+    on large batches. Back off and retry instead of failing the fetch.
+    """
+    import urllib.error
+    delay = 5
+    for attempt in range(retries):
+        req = urllib.request.Request(url, headers=UA)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == retries - 1:
+                raise
+            wait = delay
+            retry_after = e.headers.get("Retry-After") if e.headers else None
+            if retry_after:
+                try:
+                    wait = max(wait, int(retry_after))
+                except ValueError:
+                    pass
+            print(f"  rate limited (429), waiting {wait}s "
+                  f"(attempt {attempt + 1}/{retries})")
+            time.sleep(wait)
+            delay = min(delay * 2, 120)
 
 
 def wiki_extracts(api_base, titles):
@@ -126,8 +164,10 @@ def wiki_extracts(api_base, titles):
     Follow the continuation until the batch is done.
     """
     out = {}
-    for i in range(0, len(titles), 50):
-        batch = titles[i:i + 50]
+    # Small batches: 50-title batches triggered Wikipedia 429 rate
+    # limits from shared egress IPs during the v0.4 Kaggle run.
+    for i in range(0, len(titles), 10):
+        batch = titles[i:i + 10]
         params = {
             "action": "query",
             "prop": "extracts",

@@ -1,0 +1,143 @@
+Q: How does an agonist drug produce its effect?
+A: An agonist binds a receptor and switches it on, mimicking the body's own signal. The receptor then triggers the same downstream response the natural molecule would, which is how the drug produces its effect.
+
+Q: How does an antagonist drug work if it does nothing on its own?
+A: An antagonist binds a receptor without switching it on, and by occupying the site it prevents the natural signal from binding. The normal response is reduced or blocked, so the drug changes behavior by subtraction rather than activation.
+
+Q: Why does doubling a drug dose not always double the effect?
+A: Receptors saturate. Once most receptors are occupied, more drug cannot increase the response much further, so the effect levels off even as dose keeps rising. Side effects may keep increasing after benefit has plateaued.
+
+Q: What does a drug half life tell you about dosing?
+A: Half life is how long the body takes to remove half of a dose. A short half life means frequent doses to keep levels up, while a long half life means levels build slowly and wash out slowly after stopping.
+
+Q: Why can the same drug help one person and harm another?
+A: People differ in metabolism, receptor sensitivity, other medications, and health conditions. The same dose can produce very different blood levels and responses, which is why dosing is adjusted to the individual.
+
+Q: What is drug tolerance?
+A: Tolerance is when repeated use makes a drug less effective, so a higher dose is needed for the same effect. It often happens because receptors become less responsive or the body clears the drug faster.
+
+Q: Why are some drugs taken as pills and others injected?
+A: Pills must survive digestion and pass through the liver first, which destroys some drugs before they reach the blood. Injection bypasses that first pass, delivering the drug directly and often faster.
+
+Q: What is a therapeutic window?
+A: The therapeutic window is the dose range where a drug helps without causing unacceptable harm. Below it the drug does too little, above it toxicity rises, and a narrow window means dosing must be precise.
+
+Q: What is the difference between innate and adaptive immunity?
+A: Innate immunity is the fast, general first response, barriers, inflammation, and cells that attack anything foreign. Adaptive immunity is slower but specific, building targeted antibodies and T cells plus memory for next time.
+
+Q: How do antibodies help destroy a pathogen?
+A: Antibodies bind specific targets on a pathogen and tag it. The tag blocks it from entering cells and marks it for destruction by immune cells and complement proteins.
+
+Q: Why does inflammation cause redness, heat, and swelling?
+A: Injured or infected tissue releases signals that widen blood vessels and make them leaky. More blood flow brings redness and heat, fluid leaking into tissue causes swelling, and immune cells arrive to fight and repair.
+
+Q: How does immune memory make vaccines work?
+A: A vaccine presents a harmless version or piece of a pathogen so the adaptive immune system learns it safely. Memory cells remain, so a real infection later triggers a fast, strong response before illness takes hold.
+
+Q: What goes wrong in an autoimmune disease?
+A: The immune system mistakes the body's own tissues for foreign invaders and attacks them. The targeting system that normally distinguishes self from non self has failed, so healthy tissue is damaged by its own defenses.
+
+Q: Why do some infections come back even after recovery?
+A: Some pathogens change their surface markers, hide inside cells, or suppress immune memory, so prior immunity no longer recognizes them well. The immune system must mount a fresh response almost from scratch.
+
+Q: What do killer T cells actually do?
+A: Killer T cells inspect body cells for signs of infection or abnormality. When a cell displays foreign fragments, the T cell kills that cell directly, removing the factory the pathogen was using.
+
+Q: Why can a strong immune response itself cause damage?
+A: The weapons that kill pathogens, inflammation, reactive molecules, and cell killing, also injure nearby healthy tissue. Much of the harm in severe infection comes from the response, not only the pathogen.
+
+Q: Why does correlation not prove causation?
+A: Two things can vary together because one causes the other, because the reverse is true, or because a third factor drives both. Only a controlled experiment that manipulates one variable can separate these explanations.
+
+Q: What does a control group actually control for?
+A: A control group experiences everything except the treatment, so any difference can be attributed to the treatment itself. Without it, natural recovery, expectations, and time itself could explain the result.
+
+Q: What is the placebo effect?
+A: The placebo effect is real improvement caused by expectation and care rather than the treatment's active ingredient. Trials use blinded placebos so this effect is equal in both groups and does not masquerade as drug efficacy.
+
+Q: Why do small studies often give misleading results?
+A: In a small sample, random variation is large relative to the signal, so chance alone can create apparent effects or hide real ones. Larger samples average out the noise and give estimates closer to the truth.
+
+Q: What is a confounding variable?
+A: A confounder is a third factor linked to both the supposed cause and the outcome, creating a false association. For example, ice cream sales and drowning rise together because summer heat drives both.
+
+Q: Why does replication matter in science?
+A: A single result can be a fluke, an error, or specific to one setup. Independent replication by other groups, ideally with different methods, is how a finding earns trust.
+
+Q: How does a gene get turned into a protein, step by step?
+A: The DNA sequence is first transcribed into messenger RNA in the nucleus. The messenger RNA leaves for a ribosome, which reads its codons and links amino acids in order, folding the chain into a working protein.
+
+Q: How do cells sense and respond to a hormone signal?
+A: The hormone binds a specific receptor, which changes shape and activates relay proteins inside the cell. The signal is amplified through a cascade until it alters enzyme activity or gene expression, producing the response.
+
+Q: What is a negative feedback loop?
+A: Negative feedback is when the output of a process reduces the process itself, holding a variable near a set point. Body temperature and blood sugar are kept stable this way, correcting deviations in either direction.
+
+Q: How does the body keep blood sugar stable between meals?
+A: When blood sugar falls, the pancreas releases glucagon, which signals the liver to release stored glucose. When sugar rises after eating, insulin signals cells to take it up. The two hormones oppose each other to hold the level steady.
+
+Q: Why do enzymes have an optimal temperature?
+A: Warming speeds molecular motion and reaction rates, but too much heat unfolds the enzyme's shape and destroys its active site. The optimum is the balance point before denaturation wins.
+
+Q: How can one gene affect several traits?
+A: A gene's protein may be used in many tissues or pathways, so changing it ripples into multiple features. This is pleiotropy, and it is why single mutations can cause syndromes with many symptoms.
+
+Q: Why do cells need checkpoints during division?
+A: Checkpoints verify that DNA is copied correctly and chromosomes are aligned before the cell commits to dividing. Without them, errors pass to daughter cells, causing malfunction or cancer.
+
+Q: How does a neuron reset after firing?
+A: After an action potential, ion pumps restore the original charge difference across the membrane, using ATP. This reset creates a brief refractory period and readies the neuron to fire again.
+
+Q: Why does blocking one step in a pathway affect the whole pathway?
+A: Metabolic pathways are chains where each product feeds the next step. Blocking one enzyme starves downstream steps of material and causes upstream material to pile up, disrupting the whole chain.
+
+Q: How do antibiotics kill bacteria without killing human cells?
+A: Antibiotics target structures bacteria have and humans lack, such as bacterial cell walls or bacterial ribosomes. Human cells, without those targets, are largely spared at normal doses.
+
+Q: What is the key difference between mitosis and meiosis?
+A: Mitosis makes two identical body cells for growth and repair, keeping the full chromosome number. Meiosis makes gametes with half the chromosomes, shuffled, so fertilization restores the full number with new combinations.
+
+Q: How do DNA and RNA differ in job?
+A: DNA is the long term archive, stable and double stranded, storing instructions in the nucleus. RNA is the working copy, single stranded and short lived, carrying and executing those instructions.
+
+Q: What is the difference between aerobic and anaerobic respiration?
+A: Aerobic respiration uses oxygen and extracts far more energy from glucose, producing carbon dioxide and water. Anaerobic respiration works without oxygen but yields much less energy and leaves waste products like lactate.
+
+Q: How do the sympathetic and parasympathetic systems oppose each other?
+A: The sympathetic system prepares the body for action, raising heart rate and releasing energy. The parasympathetic system promotes rest and digestion, slowing the heart and conserving resources. Health is the balance between them.
+
+Q: What is the difference between a hormone and a neurotransmitter?
+A: Neurotransmitters act locally and fast across a synapse between neurons. Hormones travel through the blood, act more slowly, and reach distant tissues, coordinating body wide responses.
+
+Q: How does a virus differ from a bacterium in how it reproduces?
+A: A bacterium is a living cell that copies itself using its own machinery. A virus is not a cell and cannot reproduce alone, it must hijack a host cell's machinery to make copies of itself.
+
+Q: Is evolution a march toward more advanced organisms?
+A: No. Evolution is adaptation to local conditions, not progress toward a goal. Bacteria are as evolved as humans, each fitted to its niche, and simpler forms persist because they succeed.
+
+Q: Do genes determine everything about a person?
+A: No. Genes set tendencies and limits, but environment, development, chance, and behavior shape outcomes. Most traits come from gene and environment interaction, not genes alone.
+
+Q: Does natural mean safe?
+A: No. Many natural substances are potent poisons, and many synthetic ones are safe at proper doses. Safety depends on dose and effect, not on whether something came from nature or a lab.
+
+Q: Do humans only use ten percent of their brains?
+A: No. Brain imaging shows virtually all regions are active over a day, and damage to almost any area causes deficits. The ten percent claim is a myth with no scientific basis.
+
+Q: Can the body be cleansed of toxins by a detox diet?
+A: The liver and kidneys already filter and excrete waste continuously. Detox products do not meaningfully add to that system, and vague toxin claims usually name no specific substance or mechanism.
+
+Q: Why is aging driven by several hallmarks rather than one cause?
+A: Damage accumulates across systems, DNA, proteins, mitochondria, stem cells, and signaling, and each worsens the others. Because the causes interconnect, fixing one alone rarely restores youthful function.
+
+Q: Why does senescence exist if it harms tissue later?
+A: Senescence stops damaged cells from dividing into cancer early in life, a clear benefit when young. The same arrested cells later secrete inflammatory signals, so a protective mechanism becomes a liability with age.
+
+Q: How is autophagy regulated by nutrient levels?
+A: When nutrients are plentiful, growth signals suppress autophagy. When food is scarce, those signals drop and autophagy rises, recycling cell components for energy and clearing damage until feeding resumes.
+
+Q: Why do mitochondria decline with age?
+A: Mitochondria accumulate DNA damage, produce more reactive byproducts, and are cleared less efficiently over time. The result is less energy and more oxidative stress, which feeds further damage.
+
+Q: Why might rejuvenating one tissue not rejuvenate the whole body?
+A: Tissues age at different rates and depend on each other through blood, nerves, and immune signals. A young tissue in an old environment receives old signals, so whole body rejuvenation likely needs coordinated repair.

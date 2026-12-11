@@ -1,0 +1,53 @@
+# Sinclair E002: improved knowledge representation.
+# Controlled experiment against the E001 control (Sinclair v0.4).
+# Same 54M architecture, same 10,000 steps, same batch and block
+# size, so token exposure and compute match the control. The only
+# change is the knowledge representation in the corpus:
+#   - 48 mechanism, multistep reasoning, comparison, and
+#     misconception Q and A pairs (data/qa_mechanisms.txt), teaching
+#     relationships rather than isolated definitions.
+#   - Expanded open source coverage in pharmacology, immunology,
+#     and scientific reasoning, which Phase 1 analysis found thin.
+# Everything else matches v0.4: open sources only (Wikipedia
+# CC BY-SA, Wikibooks CC BY-SA, Bergtrom CC BY, Seth's notes),
+# clean source level split, sealed benchmark untouched and never
+# used for training or tuning.
+# Build: python3 data/fetch_open_sources.py, then
+# python3 data/build_corpus.py --textbook data/open-sources-raw.txt
+# --textbook-name open-sources --target-chars 5000000
+# --out-suffix _e002 --mechanisms.
+# Comparison: balanced benchmark primary, per docs/EVALUATION.md.
+# Report any token exposure or corpus size difference from E001.
+name: sinclair
+version: "e002"
+description: "Sinclair E002, improved knowledge representation experiment vs v0.4 control"
+
+model:
+  block_size: 128
+  n_layer: 10
+  n_head: 10
+  n_embd: 640
+  dropout: 0.1
+  # vocab_size is set at train time from the tokenizer (8000 BPE).
+
+tokenizer:
+  type: bpe
+  vocab_size: 8000
+
+data:
+  train_corpus: data/corpus_train_e002.txt
+  val_corpus: data/corpus_val_e002.txt
+
+training:
+  steps: 10000
+  batch_size: 8
+  lr: 0.0003
+  min_lr: 0.00003
+  warmup_steps: 100
+  weight_decay: 0.01
+  grad_clip: 1.0
+  log_every: 100
+  eval_every: 500
+
+output_dir: model/sinclair-e002
+seed: 42
