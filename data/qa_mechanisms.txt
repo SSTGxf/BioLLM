@@ -22,8 +22,8 @@ A: Pills must survive digestion and pass through the liver first, which destroys
 Q: What is a therapeutic window?
 A: The therapeutic window is the dose range where a drug helps without causing unacceptable harm. Below it the drug does too little, above it toxicity rises, and a narrow window means dosing must be precise.
 
-Q: What is the difference between innate and adaptive immunity?
-A: Innate immunity is the fast, general first response, barriers, inflammation, and cells that attack anything foreign. Adaptive immunity is slower but specific, building targeted antibodies and T cells plus memory for next time.
+Q: How do innate and adaptive immunity work together during an infection?
+A: Innate immunity responds first with barriers, inflammation, and general attack cells, buying time. Adaptive immunity then builds targeted antibodies and T cells, clears the infection precisely, and leaves memory so the next encounter is handled faster.
 
 Q: How do antibodies help destroy a pathogen?
 A: Antibodies bind specific targets on a pathogen and tag it. The tag blocks it from entering cells and marks it for destruction by immune cells and complement proteins.

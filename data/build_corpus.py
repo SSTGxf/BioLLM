@@ -251,10 +251,18 @@ def main():
     train_notes_text = "\n\n".join(train_paras)
     train_tb_text = "\n\n".join(train_tb)
     problems = []
+    # Question overlap is an exact match against train questions.
+    # A substring search over the full train text false-positives on
+    # short questions: "What is RNA?" is a substring of the train
+    # question "What is RNA interference?", which is not leakage.
+    # Answer overlap stays a verbatim substring check, because a
+    # full val answer appearing in train text is real contamination.
+    train_questions = {norm(q) for q, _ in train_qa}
+    norm_train_qa_text = norm(train_qa_text)
     for q, a in val_qa:
-        if norm(q) and norm(q) in norm(train_qa_text):
-            problems.append(f"val Q in train Q&A: {q[:80]}")
-        if norm(a) and norm(a) in norm(train_qa_text):
+        if norm(q) in train_questions:
+            problems.append(f"val Q duplicates a train Q: {q[:80]}")
+        if norm(a) and norm(a) in norm_train_qa_text:
             problems.append(f"val A in train Q&A: {q[:80]}")
     for p in val_paras:
         if norm(p) and norm(p) in norm(train_notes_text):
