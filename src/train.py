@@ -60,7 +60,13 @@ def build_tokenizer(cfg, root):
         if os.path.exists(tok_path):
             print(f"loading existing BPE tokenizer from {tok_path}")
             return BPETokenizer.load(tok_path)
-        corpus_path = os.path.join(root, cfg["data"]["corpus"])
+        # Train the BPE tokenizer on the TRAIN corpus only, so no
+        # validation text leaks into the vocabulary. Old configs
+        # (v0.1/v0.2) used a single data.corpus key; those still work.
+        corpus_rel = cfg["data"].get("train_corpus") or cfg["data"].get("corpus")
+        if not corpus_rel:
+            raise SystemExit("config needs data.train_corpus (v0.3+) or data.corpus (legacy) to train the BPE tokenizer")
+        corpus_path = os.path.join(root, corpus_rel)
         print(f"training BPE tokenizer on {corpus_path} ...")
         with open(corpus_path, encoding="utf-8") as f:
             text = f.read()
@@ -81,7 +87,10 @@ def build_tokenizer(cfg, root):
 def encode_data(cfg, tok, root):
     """Encode the training data into one long token array."""
     if cfg["tokenizer"]["type"] == "bpe":
-        corpus_path = os.path.join(root, cfg["data"]["corpus"])
+        corpus_rel = cfg["data"].get("corpus") or cfg["data"].get("train_corpus")
+        if not corpus_rel:
+            raise SystemExit("config needs data.corpus (legacy) or data.train_corpus to encode")
+        corpus_path = os.path.join(root, corpus_rel)
         with open(corpus_path, encoding="utf-8") as f:
             text = f.read()
         print(f"encoding {len(text):,} chars of text ...")

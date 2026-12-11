@@ -1,0 +1,30 @@
+{
+  "retrieved": "2026-12-10",
+  "sources": [
+    {
+      "name": "wikipedia",
+      "origin": "https://en.wikipedia.org (MediaWiki API, curated article list)",
+      "license": "CC BY-SA 4.0",
+      "version": "2026-12-10",
+      "articles": 140,
+      "chars": 4411907
+    },
+    {
+      "name": "wikibooks-general-biology",
+      "origin": "https://en.wikibooks.org/wiki/General_Biology",
+      "license": "CC BY-SA 4.0",
+      "version": "2026-12-10",
+      "pages": 60,
+      "chars": 528871
+    },
+    {
+      "name": "bergtrom-basic-cell-and-molecular-biology",
+      "origin": "https://bio.libretexts.org/Bookshelves/Cell_and_Molecular_Biology/Basic_Cell_and_Molecular_Biology_(Bergtrom)",
+      "license": "CC BY 4.0",
+      "version": "2026-12-10",
+      "chars": 886426
+    }
+  ],
+  "combined_chars": 5827605,
+  "combined_file": "data/open-sources-raw.txt"
+}

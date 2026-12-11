@@ -37,13 +37,15 @@ def main():
     ap.add_argument("--train", required=True)
     ap.add_argument("--val", required=True)
     ap.add_argument("--benchmark", default=os.path.join(DATA, "benchmark", "biology_qa_benchmark.json"))
+    ap.add_argument("--textbook", default=os.path.join(DATA, "openstax-biology-2e-raw.txt"),
+                    help="textbook raw text used as the overlap reference")
     args = ap.parse_args()
 
     with open(args.benchmark, encoding="utf-8") as f:
         bench = json.load(f)
     questions = bench["questions"]
 
-    raw_path = os.path.join(DATA, "openstax-biology-2e-raw.txt")
+    raw_path = args.textbook
     raw = ""
     if os.path.exists(raw_path):
         with open(raw_path, encoding="utf-8", errors="ignore") as f:
@@ -81,7 +83,7 @@ def main():
             if hit:
                 msg = f"Q{item['id']} question in {label} corpus: {item['question']}"
                 if q in raw:
-                    warnings.append(msg + " (also in OpenStax, textbook overlap)")
+                    warnings.append(msg + " (also in textbook, overlap)")
                 else:
                     errors.append(msg)
         # Correct option (>25 chars): normalized substring.
@@ -90,7 +92,7 @@ def main():
                 if correct and correct in body:
                     msg = f"Q{item['id']} correct option in {label} corpus: {correct[:90]}"
                     if correct in raw:
-                        warnings.append(msg + " (also in OpenStax, textbook overlap)")
+                        warnings.append(msg + " (also in textbook, overlap)")
                     else:
                         errors.append(msg)
     for w in warnings:

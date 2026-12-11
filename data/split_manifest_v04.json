@@ -1,0 +1,37 @@
+{
+  "seed": 42,
+  "textbook": "open-sources",
+  "textbook_file": "open-sources-raw.txt",
+  "textbook_target_chars": 5000000,
+  "qa_train": 171,
+  "qa_val": 18,
+  "qa_val_questions": [
+    "What is epigenetic reprogramming?",
+    "What is endocytosis?",
+    "What was UBX0101?",
+    "What became of Unity Biotechnology?",
+    "How does protein folding work?",
+    "How would you define a gene?",
+    "What kind of drug is UBX1325?",
+    "In what year did Yamanaka discover iPSCs?",
+    "What is gene regulation?",
+    "What was UBX1325?",
+    "What is RNA interference?",
+    "What does p53 do?",
+    "What is the job of antibodies?",
+    "What is a telomere?",
+    "What kind of cell carries nerve signals?",
+    "What is the immune system?",
+    "How do the bases in DNA pair up?",
+    "What speeds up chemical reactions in a cell?"
+  ],
+  "qa_dropped_duplicates": 1,
+  "textbook_val_slices": [
+    11,
+    35
+  ],
+  "notes_train_paragraphs": 58,
+  "notes_val_paragraphs": 3,
+  "train_chars": 5449062,
+  "val_chars": 213245
+}

@@ -38,6 +38,7 @@ Usage:
     python -m data.build_corpus
 """
 
+import argparse
 import json
 import os
 import random
@@ -96,6 +97,24 @@ def clean_openstax(raw):
     return text
 
 
+def clean_open_sources(raw):
+    """Clean the v0.4 open-sources text (already plain text).
+
+    Drops the per-source header lines (they are provenance
+    metadata, not content) and collapses whitespace.
+    """
+    lines = raw.splitlines()
+    kept = []
+    for line in lines:
+        s = line.strip()
+        if not s:
+            continue
+        if s.startswith("=== SOURCE:"):
+            continue
+        kept.append(s)
+    return re.sub(r"\s+", " ", "\n".join(kept))
+
+
 def sample_slices(text, target_chars, seed=0):
     """Evenly spaced slices across the whole book, as a list."""
     if len(text) <= target_chars:
@@ -124,13 +143,29 @@ def parse_qa(text):
 
 
 def main():
-    raw_path = os.path.join(DATA, "openstax-biology-2e-raw.txt")
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--textbook", default=os.path.join(DATA, "openstax-biology-2e-raw.txt"),
+                    help="textbook raw text file (default: OpenStax Biology 2e)")
+    ap.add_argument("--textbook-name", default="openstax",
+                    help="short name for the textbook source (openstax or open-sources)")
+    ap.add_argument("--target-chars", type=int, default=OPENSTAX_TARGET_CHARS,
+                    help="target textbook chars after sampling")
+    ap.add_argument("--out-suffix", default="",
+                    help="suffix for output files, e.g. _v04 (default: none, v0.3 files)")
+    args = ap.parse_args()
+
+    raw_path = args.textbook
     if not os.path.exists(raw_path):
-        fail(f"openstax raw text not found: {raw_path} (required, refusing to build a corpus without it)")
+        fail(f"textbook raw text not found: {raw_path} (required, refusing to build a corpus without it)")
     with open(raw_path, encoding="utf-8", errors="ignore") as f:
-        openstax = sample_slices(clean_openstax(f.read()), OPENSTAX_TARGET_CHARS)
-    print(f"openstax: {len(openstax)} slices, "
-          f"{sum(len(s) for s in openstax):,} chars after cleaning and sampling")
+        raw = f.read()
+    if args.textbook_name == "open-sources":
+        cleaned = clean_open_sources(raw)
+    else:
+        cleaned = clean_openstax(raw)
+    textbook = sample_slices(cleaned, args.target_chars)
+    print(f"textbook ({args.textbook_name}): {len(textbook)} slices, "
+          f"{sum(len(s) for s in textbook):,} chars after cleaning and sampling")
 
     if not os.path.exists(NOTES_PATH):
         fail(f"longevity notes not found: {NOTES_PATH} (required; set BIOLLM_NOTES_PATH to override)")
@@ -166,9 +201,9 @@ def main():
     val_qa, train_qa = deduped[:n_val_qa], deduped[n_val_qa:]
     print(f"qa split: {len(train_qa)} train, {len(val_qa)} val")
 
-    # OpenStax: hold out slices 11 and 35.
-    val_ox = [openstax[i] for i in OPENSTAX_VAL_SLICES]
-    train_ox = [s for i, s in enumerate(openstax) if i not in OPENSTAX_VAL_SLICES]
+    # Textbook: hold out slices 11 and 35.
+    val_tb = [textbook[i] for i in OPENSTAX_VAL_SLICES]
+    train_tb = [s for i, s in enumerate(textbook) if i not in OPENSTAX_VAL_SLICES]
 
     # Notes: split by paragraph, hold out the last 5%.
     paras = [p.strip() for p in re.split(r"\n\s*\n", notes) if p.strip()]
@@ -187,12 +222,12 @@ def main():
         return ("\n\n".join(f"Q: {q}\nA: {a}" for q, a in pairs) + "\n\n") * repeat
 
     train_text = "\n\n".join([
-        "\n\n".join(train_ox),
+        "\n\n".join(train_tb),
         (("\n\n".join(train_paras)) + "\n\n") * NOTES_REPEAT,
         join_qa(train_qa, QA_REPEAT),
     ])
     val_text = "\n\n".join([
-        "\n\n".join(val_ox),
+        "\n\n".join(val_tb),
         "\n\n".join(val_paras),
         join_qa(val_qa, 1),
     ])
@@ -200,7 +235,7 @@ def main():
     # --- contamination check: no validation item in the training sources ---
     train_qa_text = join_qa(train_qa, 1)
     train_notes_text = "\n\n".join(train_paras)
-    train_ox_text = "\n\n".join(train_ox)
+    train_tb_text = "\n\n".join(train_tb)
     problems = []
     for q, a in val_qa:
         if norm(q) and norm(q) in norm(train_qa_text):
@@ -210,47 +245,50 @@ def main():
     for p in val_paras:
         if norm(p) and norm(p) in norm(train_notes_text):
             problems.append(f"val notes paragraph in train notes: {p[:80]}")
-    for s in val_ox:
-        if norm(s) and norm(s) in norm(train_ox_text):
-            problems.append("val OpenStax slice in train OpenStax")
+    for s in val_tb:
+        if norm(s) and norm(s) in norm(train_tb_text):
+            problems.append(f"val textbook slice in train textbook ({args.textbook_name})")
     if problems:
         fail("contamination check failed:\n" + "\n".join(problems))
     print("contamination check: 0 overlaps between validation and training sources")
 
-    out_train = os.path.join(DATA, "corpus_train.txt")
-    out_val = os.path.join(DATA, "corpus_val.txt")
+    out_train = os.path.join(DATA, f"corpus_train{args.out_suffix}.txt")
+    out_val = os.path.join(DATA, f"corpus_val{args.out_suffix}.txt")
     with open(out_train, "w", encoding="utf-8") as f:
         f.write(train_text)
     with open(out_val, "w", encoding="utf-8") as f:
         f.write(val_text)
     # Legacy combined file, for the old v0.1/v0.2 configs.
-    with open(os.path.join(DATA, "corpus.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(DATA, f"corpus{args.out_suffix}.txt"), "w", encoding="utf-8") as f:
         f.write(train_text + "\n\n" + val_text)
     print(f"train corpus: {len(train_text):,} chars -> {out_train}")
     print(f"val corpus: {len(val_text):,} chars -> {out_val}")
 
     manifest = {
         "seed": SPLIT_SEED,
+        "textbook": args.textbook_name,
+        "textbook_file": os.path.basename(raw_path),
+        "textbook_target_chars": args.target_chars,
         "qa_train": len(train_qa),
         "qa_val": len(val_qa),
         "qa_val_questions": [q for q, _ in val_qa],
         "qa_dropped_duplicates": dropped,
-        "openstax_val_slices": list(OPENSTAX_VAL_SLICES),
+        "textbook_val_slices": list(OPENSTAX_VAL_SLICES),
         "notes_train_paragraphs": len(train_paras),
         "notes_val_paragraphs": len(val_paras),
         "train_chars": len(train_text),
         "val_chars": len(val_text),
     }
-    with open(os.path.join(DATA, "split_manifest.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(DATA, f"split_manifest{args.out_suffix}.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2)
-    print("split manifest -> data/split_manifest.json")
+    print(f"split manifest -> data/split_manifest{args.out_suffix}.json")
 
     # --- benchmark exclusion check (fails the build on any leak) ---
     verify = os.path.join(DATA, "verify_benchmark_exclusion.py")
     if not os.path.exists(verify):
         fail(f"benchmark exclusion check missing: {verify}")
     r = subprocess.run([sys.executable, verify, "--train", out_train,
-                        "--val", out_val], check=False)
+                        "--val", out_val, "--textbook", raw_path], check=False)
     if r.returncode != 0:
         fail("benchmark exclusion check failed, see above")
     print("benchmark exclusion check: passed")

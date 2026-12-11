@@ -1,0 +1,66 @@
+# Sinclair: the studying and learning model.
+# English text, BPE vocabulary, textbook explanations and Q and A.
+# v0.4 job: the open-knowledge release. Same 54M architecture as
+# v0.3, same 10,000 steps, same clean source-level split. What
+# changes is the knowledge: the textbook is no longer OpenStax
+# Biology 2e (its terms require prior written permission for LLM
+# training). v0.4 trains only on sources that permit AI training
+# and distribution:
+#   - Wikipedia, curated biology articles (CC BY-SA 4.0)
+#   - Wikibooks General Biology (CC BY-SA 4.0)
+#   - Bergtrom, Basic Cell and Molecular Biology (CC BY 4.0)
+#   - Seth's longevity notes (his own writing)
+#   - the decontaminated Q and A pairs
+# Excluded on license grounds: Biofundamentals (CC BY-NC-SA, no
+# commercial use) and LibreTexts Biology as a whole (license mix,
+# contains adapted OpenStax material). Seth wants BioLLM to become
+# commercial, so the corpus must allow commercial use. v0.4 is the
+# release that can go commercial; v0.3 stays the research
+# validation experiment.
+# Source tracking: data/sources_manifest.json records the origin,
+# license, version and character count of every dataset.
+# Coverage: genetics, neuroscience, cellular biology, biochemistry
+# and physiology, plus longevity (epigenetics, cellular senescence,
+# autophagy, cellular reprogramming).
+# v0.4 corpus: 5,449,062 train chars, 213,245 val chars, larger
+# than v0.3 (3,532,426 train). Build: python3 data/build_corpus.py
+# --textbook data/open-sources-raw.txt --textbook-name open-sources
+# --target-chars 5000000 --out-suffix _v04. Contamination check
+# passed (0 overlaps), benchmark exclusion passed (0 leaks).
+# Evaluation: v0.4 is measured on a new sealed benchmark
+# (data/benchmark/biology_qa_benchmark_v04.json), 40 fresh
+# questions that appear nowhere in training. The v0.2/v0.3
+# benchmark and its 45% (18/40) gate are kept for comparison.
+name: sinclair
+version: "0.4"
+description: "Sinclair v0.4, English biology text model (BPE), open-knowledge release"
+
+model:
+  block_size: 128
+  n_layer: 10
+  n_head: 10
+  n_embd: 640
+  dropout: 0.1
+  # vocab_size is set at train time from the tokenizer (8000 BPE).
+
+tokenizer:
+  type: bpe
+  vocab_size: 8000
+
+data:
+  train_corpus: data/corpus_train_v04.txt
+  val_corpus: data/corpus_val_v04.txt
+
+training:
+  steps: 10000
+  batch_size: 8
+  lr: 0.0003
+  min_lr: 0.00003
+  warmup_steps: 100
+  weight_decay: 0.01
+  grad_clip: 1.0
+  log_every: 100
+  eval_every: 500
+
+output_dir: model/sinclair-v0.4
+seed: 42
