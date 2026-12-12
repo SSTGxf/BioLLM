@@ -1,0 +1,31 @@
+{
+  "study": "Human Brain Cell-Type-Specific Aging Clocks Based on Single-Nuclei Transcriptomics",
+  "doi": "10.1002/advs.202506109",
+  "pmid": "40878446",
+  "geo": "GSE291605",
+  "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12631854/",
+  "authors_code": "https://github.com/SZTAKI-SU-Rejuvenation-Group/ppfctx_aging_snRNAseq_clock_2025",
+  "n_donors": 31,
+  "n_nuclei": 73941,
+  "age_range": [
+    18,
+    94
+  ],
+  "region": "prefrontal cortex",
+  "cell_types": [
+    "oligodendrocytes",
+    "astrocytes",
+    "microglia",
+    "OPCs",
+    "excitatory neurons",
+    "inhibitory neurons"
+  ],
+  "published_protocol": "donor-level five-fold cross-validation; Glmnet ElasticNet; single-cell, simple pseudobulk and bootstrapped pseudobulk variants",
+  "published_mae_years": {
+    "bootstrapped_pseudobulk_range": [
+      8.5,
+      11.2
+    ]
+  },
+  "comparability": "Context only. Yamanaka uses different preprocessing and held-out splits; no head-to-head published model replication has been performed."
+}
