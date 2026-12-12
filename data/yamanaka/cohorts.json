@@ -1,0 +1,36 @@
+{
+  "version": "0.2.2",
+  "primary": {
+    "id": "GSE291605",
+    "role": "development",
+    "publication": "https://doi.org/10.1002/advs.202506109",
+    "geo": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE291605",
+    "zenodo_record": 15188642,
+    "expected_donors": 31,
+    "expected_nuclei": 73941,
+    "format": "Seurat RDS",
+    "metadata_mapping": "requires inspection",
+    "region": "prefrontal cortex"
+  },
+  "external_candidates": [
+    {
+      "id": "GSE254569",
+      "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE254569",
+      "role": "candidate independent validation",
+      "status": "requires audit"
+    },
+    {
+      "id": "Velmeshev",
+      "url": "https://cellxgene.cziscience.com/collections/bacccb91-066d-4453-b70e-59de0b4598cd",
+      "role": "candidate independent validation",
+      "status": "requires adult and region filtering"
+    },
+    {
+      "id": "SEA-AD PFC",
+      "url": "https://sea-ad-single-cell-profiling.s3.amazonaws.com/index.html#PFC/RNAseq/",
+      "role": "candidate independent validation",
+      "status": "requires diagnosis and region audit"
+    }
+  ],
+  "notes": "These sources are named in the reference paper. They were previously used by the published clock authors, not necessarily unseen by the literature. No cohort file downloaded or independently audited by this release."
+}
