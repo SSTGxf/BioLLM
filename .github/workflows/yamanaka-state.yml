@@ -4,14 +4,18 @@ on:
     paths:
       - 'src/yamanaka_state*.py'
       - 'data/prepare_yamanaka_state.py'
-      - 'tests/test_yamanaka_state_v2.py'
+      - 'tests/test_yamanaka_state_v2*.py'
+      - 'data/yamanaka/reference_clock.json'
+      - 'data/prepare_yamanaka_seurat.R'
       - 'requirements-yamanaka.txt'
       - '.github/workflows/yamanaka-state.yml'
   pull_request:
     paths:
       - 'src/yamanaka_state*.py'
       - 'data/prepare_yamanaka_state.py'
-      - 'tests/test_yamanaka_state_v2.py'
+      - 'tests/test_yamanaka_state_v2*.py'
+      - 'data/yamanaka/reference_clock.json'
+      - 'data/prepare_yamanaka_seurat.R'
       - 'requirements-yamanaka.txt'
       - '.github/workflows/yamanaka-state.yml'
   workflow_dispatch:
@@ -34,7 +38,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements-yamanaka.txt
-      - run: python -m py_compile src/yamanaka_state.py src/yamanaka_state_v2.py data/prepare_yamanaka_state.py
-      - run: python -m unittest discover -s tests -p test_yamanaka_state_v2.py -v
+      - run: python -m py_compile src/yamanaka_state.py src/yamanaka_state_v2.py src/yamanaka_state_v21.py data/prepare_yamanaka_state.py
+      - run: python -m unittest discover -s tests -p "test_yamanaka_state_v2*.py" -v
       - run: python src/yamanaka_state.py smoke --out model/yamanaka-ci-v1
       - run: python src/yamanaka_state_v2.py smoke
