@@ -63,6 +63,24 @@ below.
   model does not predict experimental outcomes. The tool layer
   grounds answers in real data; it does not replace experiments.
 
+## Yamanaka State v0.2.1 — research extensions
+
+Adds a Seurat RDS adapter, locked-feature multi-cohort harmonization,
+reference-style clock benchmarking, a cohort-gated small neural model,
+an observational evidence graph, measured CpG beta-value input, and a
+separate longitudinal endpoint forecasting baseline. These are research
+interfaces, not validated biological simulation or clinical predictions.
+
+```bash
+python -m pip install -r requirements-yamanaka.txt
+python -m unittest discover -s tests -p "test_yamanaka_state_v2*.py" -v
+python src/yamanaka_state_v21.py --help
+```
+
+See [v0.2.1 data and benchmark protocol](docs/YAMANAKA-STATE-V21.md).
+Real dataset compatibility, actual published-clock replication, and
+biological validation remain pending.
+
 ## Yamanaka State v0.2 — research engine
 
 The upgraded observational engine compares ridge, ElasticNet, a median
