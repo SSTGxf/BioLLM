@@ -129,6 +129,24 @@ def fold_predictions(Xtr,ytr,Mtr,Xte,Mte,seed):
     return preds,unknown
 
 
+def batch_resampling(y, preds, batches, seed):
+    """Descriptive cluster resampling of fixed OOF errors, not formal CIs."""
+    levels = np.unique(batches)
+    if len(levels) < 5:
+        return {"status":"insufficient_batches","batches":len(levels)}
+    names = ("expression_only","metadata_plus_expression","metadata_adjusted_expression")
+    gains = np.column_stack([abs(preds["metadata_only"]-y)-abs(preds[k]-y) for k in names])
+    sums = np.array([gains[batches==b].sum(axis=0) for b in levels])
+    counts = np.array([np.sum(batches==b) for b in levels])
+    draw = np.random.default_rng(seed).integers(0,len(levels),size=(1000,len(levels)))
+    samples = sums[draw].sum(axis=1)/counts[draw].sum(axis=1)[:,None]
+    return {"status":"descriptive_only","batches":len(levels),"replicates":1000,
+            "gain_percentiles_years":{k:np.percentile(samples[:,i],[2.5,50,97.5]).tolist()
+                                       for i,k in enumerate(names)},
+            "warning":"Fixed out-of-fold errors resampled by batch; shared fitted models, "
+                      "few clusters and selection prevent formal confidence coverage claims."}
+
+
 def evaluate(X,y,M,seed,mode):
     if len(y)<MIN_DONORS or np.unique(y).size<4:
         return {"status":"insufficient_donors_or_age_variation","donors":len(y)}
@@ -185,7 +203,9 @@ def evaluate(X,y,M,seed,mode):
     return {"status":"exploratory","donors":len(y),"scored_donors":int(valid.sum()),
             "metrics":metrics,"expression_gain_over_metadata_years":gain,
             "combined_gain_over_metadata_years":incremental,
-            "folds":fold_reports,"batch_sensitivity":per_batch,"warnings":warnings}
+            "folds":fold_reports,"batch_sensitivity":per_batch,
+            "batch_resampling":batch_resampling(y[valid],{k:p[valid] for k,p in preds.items()},
+                                               batches[valid],seed),"warnings":warnings}
 
 
 def run(expression,metadata,region,audit=None,seed=42,synthetic=False):
@@ -221,6 +241,8 @@ def run(expression,metadata,region,audit=None,seed=42,synthetic=False):
               and r["all_development"]["leave_batch_out"]["status"]=="exploratory"]
     if not complete:
         cautions.append("No fully scored leave-batch-out cell type; batch robustness unestablished")
+    if len(complete)<len(results):
+        cautions.append("Some cell types lack full batch-held-out coverage")
     if any(r["expression_gain_over_metadata_years"]<=0 or
            r["combined_gain_over_metadata_years"]<=0 for r in complete):
         cautions.append("At least one cell type fails a metadata comparison")
