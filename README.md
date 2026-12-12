@@ -63,6 +63,24 @@ below.
   model does not predict experimental outcomes. The tool layer
   grounds answers in real data; it does not replace experiments.
 
+## Yamanaka State v0.2 — research engine
+
+The upgraded observational engine compares ridge, ElasticNet, a median
+baseline, and (when donor counts permit) nonlinear boosting. It enforces
+donor/study isolation, training-fold-only feature selection, provenance
+attestations, negative controls, uncertainty reporting and checkpoint
+verification. It does not claim rejuvenation or clinical prediction.
+
+```bash
+python -m pip install -r requirements-yamanaka.txt
+python -m unittest discover -s tests -p test_yamanaka_state_v2.py -v
+python src/yamanaka_state_v2.py smoke
+```
+
+See [v0.2 research and validation protocol](docs/YAMANAKA-STATE-V2.md).
+Real data training requires a reviewed, fingerprint-bound dataset audit.
+No real biological performance has been established yet.
+
 ## Yamanaka State v0.1 — brain aging research
 
 The first observational cellular-state model is implemented separately
