@@ -1,26 +1,40 @@
-name: Yamanaka State smoke
+name: Yamanaka State validation
 on:
   push:
     paths:
-      - 'src/yamanaka_state.py'
+      - 'src/yamanaka_state*.py'
       - 'data/prepare_yamanaka_state.py'
+      - 'tests/test_yamanaka_state_v2.py'
+      - 'requirements-yamanaka.txt'
       - '.github/workflows/yamanaka-state.yml'
   pull_request:
     paths:
-      - 'src/yamanaka_state.py'
+      - 'src/yamanaka_state*.py'
       - 'data/prepare_yamanaka_state.py'
+      - 'tests/test_yamanaka_state_v2.py'
+      - 'requirements-yamanaka.txt'
       - '.github/workflows/yamanaka-state.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  smoke:
-    runs-on: ubuntu-latest
+  validation:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install numpy
-      - run: python -m py_compile src/yamanaka_state.py data/prepare_yamanaka_state.py
-      - run: python src/yamanaka_state.py smoke --out /tmp/yamanaka-state-smoke
+      - run: python -m pip install -r requirements-yamanaka.txt
+      - run: python -m py_compile src/yamanaka_state.py src/yamanaka_state_v2.py data/prepare_yamanaka_state.py
+      - run: python -m unittest discover -s tests -p test_yamanaka_state_v2.py -v
+      - run: python src/yamanaka_state.py smoke --out model/yamanaka-ci-v1
+      - run: python src/yamanaka_state_v2.py smoke
