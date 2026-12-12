@@ -74,9 +74,11 @@ def strict_table(path):
     return genes, x[order], donor[order], study[order], age[order], cell[order]
 
 
-def validate_audit(audit, fingerprint):
+def validate_audit(audit, fingerprint, seed, holdout):
     if not isinstance(audit, dict) or audit.get("input_sha256") != fingerprint:
         raise ValueError("Audit must match the exact SHA256 of the input CSV")
+    if audit.get("seed") != seed or "holdout_study" not in audit or audit["holdout_study"] != holdout:
+        raise ValueError("Audit must lock seed and held-out study")
     missing = [k for k in AUDIT_FIELDS if audit.get(k) is not True]
     if missing:
         raise ValueError("Unconfirmed audit items: " + ", ".join(missing))
@@ -90,7 +92,7 @@ def preflight(path, seed=42, holdout=None, audit=None, synthetic=False):
     if not synthetic:
         if audit is None:
             raise ValueError("Real data require a completed --audit JSON")
-        validate_audit(audit, fingerprint)
+        validate_audit(audit, fingerprint, seed, holdout)
     data = strict_table(path)
     if digest(path) != fingerprint:
         raise ValueError("Input changed during preflight")
@@ -428,6 +430,38 @@ def smoke():
                 "baseline_mae": r["test_donor_macro_baseline_mae"]}
 
 
+def verify(run_dir, input_path):
+    """Reload a trusted local checkpoint and independently repeat outer scoring."""
+    run_dir = Path(run_dir)
+    report = read_json(run_dir / "report.json")
+    if report["version"] != VERSION or digest(input_path) != report["input_sha256"]:
+        raise ValueError("Report version or input fingerprint mismatch")
+    path = run_dir / "models.joblib"
+    if digest(path) != report["checkpoint_sha256"]:
+        raise ValueError("Checkpoint checksum mismatch")
+    if report["environment"]["sklearn"] != sklearn.__version__:
+        raise ValueError("Restore using the original scikit-learn version")
+    payload = joblib.load(path)  # Never load an untrusted joblib file.
+    genes, X, donor, study, age, cell = strict_table(input_path)
+    if genes != payload["genes"] or payload["version"] != VERSION:
+        raise ValueError("Checkpoint feature schema mismatch")
+    _, _, test = split_donors(donor, study, report["seed"], report["held_out_study"])
+    errors = []
+    for d in test:
+        per_donor = []
+        for c, model in payload["models"].items():
+            m = (donor == d) & (cell == c)
+            if m.any():
+                per_donor.extend(np.abs(finite_prediction(model, X[m]) - age[m]))
+        if per_donor:
+            errors.append(float(np.mean(per_donor)))
+    actual = float(np.mean(errors))
+    if not np.isclose(actual, report["test_donor_macro_mae"], rtol=0, atol=1e-8):
+        raise RuntimeError("Restored prediction metric does not match")
+    return {"status": "verified", "test_donor_macro_mae": actual,
+            "checkpoint_sha256": report["checkpoint_sha256"]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -435,6 +469,11 @@ def main():
     a = sub.add_parser("audit-template")
     a.add_argument("--input", required=True)
     a.add_argument("--out", required=True)
+    a.add_argument("--seed", type=int, default=42)
+    a.add_argument("--holdout-study")
+    v = sub.add_parser("verify")
+    v.add_argument("--run", required=True, help="Trusted locally generated run directory")
+    v.add_argument("--input", required=True, help="Original input CSV")
     for command in ("preflight", "train"):
         a = sub.add_parser(command)
         a.add_argument("--input", required=True)
@@ -447,10 +486,13 @@ def main():
     args = parser.parse_args()
     if args.command == "smoke":
         result = smoke()
+    elif args.command == "verify":
+        result = verify(args.run, args.input)
     elif args.command == "audit-template":
         if Path(args.out).exists():
             raise FileExistsError(args.out)
-        result = {"input_sha256": digest(args.input),
+        result = {"input_sha256": digest(args.input), "seed": args.seed,
+                  "holdout_study": args.holdout_study,
                   **{k: False for k in AUDIT_FIELDS},
                   "source_reference": "", "qc_notes": "",
                   "confounder_notes": "", "evaluation_plan": ""}
@@ -468,4 +510,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # Keep custom estimator import paths stable for cross-process joblib reloads.
+    from yamanaka_state_v2 import main as entrypoint
+    entrypoint()
