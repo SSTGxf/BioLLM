@@ -6,7 +6,6 @@ not automatic proof of data rights, donor independence or scientific validity.
 import argparse
 import hashlib
 import json
-import os
 import re
 import shutil
 import tempfile
@@ -15,7 +14,6 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 import numpy as np
-from threadpoolctl import threadpool_limits
 import yamanaka_state_v2 as base
 
 VERSION = "0.2.2"
@@ -49,6 +47,8 @@ def parse_record(obj):
         key = f["key"]
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_. -]{0,199}", key) or key.endswith((".", " ")):
             raise ValueError("Unsafe file name")
+        if key.split(".")[0].upper() in {"CON","PRN","AUX","NUL", *("COM"+str(i) for i in range(1,10)), *("LPT"+str(i) for i in range(1,10))}:
+            raise ValueError("Reserved Windows filename")
         if key.casefold() in seen:
             raise ValueError("Duplicate file name")
         seen.add(key.casefold())
@@ -86,7 +86,7 @@ def download_verified(record_file, destination, opener=open_url):
     if target.exists() or manifest.exists():
         raise FileExistsError(target)
     expected = record_file["bytes"]
-    if shutil.disk_usage(root).free < expected+64*CHUNK:
+    if shutil.disk_usage(root).free < 2*expected+64*CHUNK:
         raise OSError("Insufficient free space")
     algo, checksum = record_file["repository_checksum"].split(":",1)
     remote_hash, local_hash = hashlib.new(algo),hashlib.sha256()
@@ -111,22 +111,29 @@ def download_verified(record_file, destination, opener=open_url):
         base.write_json(staged,result)
         # Exclusive destination creation prevents overwriting an existing cohort.
         created=False
+        manifest_created=False
         try:
             with target.open("xb") as out,partial.open("rb") as inp:
                 created=True
                 shutil.copyfileobj(inp,out)
             with manifest.open("x",encoding="utf-8") as out:
+                manifest_created=True
                 out.write(staged.read_text(encoding="utf-8"))
         except Exception:
             if created:
                 target.unlink(missing_ok=True)
+            if manifest_created:
+                manifest.unlink(missing_ok=True)
             raise
     return result
 
 
 def inspect_csv(path):
+    sha=base.digest(path)
     genes,X,donor,study,age,cell=base.strict_table(path)
-    return {"version":VERSION,"input_sha256":base.digest(path),
+    if base.digest(path)!=sha:
+        raise ValueError("Input changed during inspection")
+    return {"version":VERSION,"input_sha256":sha,
             "rows":len(X),"features":len(genes),"donors":len(set(donor)),
             "studies":{str(s):len(set(donor[study==s])) for s in sorted(set(study))},
             "cell_types":{str(c):len(set(donor[cell==c])) for c in sorted(set(cell))},
