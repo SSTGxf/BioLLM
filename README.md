@@ -63,6 +63,23 @@ below.
   model does not predict experimental outcomes. The tool layer
   grounds answers in real data; it does not replace experiments.
 
+## Yamanaka State v0.2.3 — scientific integrity
+
+Adds a separate development-cohort diagnostic engine for age/batch
+confounding, leave-batch-out validation, matched metadata-only and
+gene-expression baselines, train-only adjustment, region and disease
+sensitivity, and descriptive batch-resampled uncertainty. It requires
+a reviewed donor metadata sidecar and a fingerprint-bound audit.
+
+```bash
+python -m unittest discover -s tests -p "test_yamanaka_state_v2*.py" -v
+python src/yamanaka_state_v23.py --help
+```
+
+See [v0.2.3 scientific integrity protocol](docs/YAMANAKA-STATE-V23.md)
+before fitting the real development cohort. No real biological results
+are claimed yet; independent validation is still required.
+
 ## Yamanaka State v0.2.2 — real-data training readiness
 
 Adds the published cohort registry, live Zenodo file inventory, checksum
