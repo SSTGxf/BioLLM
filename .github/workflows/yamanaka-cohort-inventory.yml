@@ -1,0 +1,27 @@
+name: Yamanaka live cohort inventory
+on:
+  push:
+    paths:
+      - '.github/workflows/yamanaka-cohort-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-yamanaka.txt
+      - name: Query published source metadata
+        run: |
+          python src/yamanaka_state_v22.py inventory > cohort-inventory.json
+          cat cohort-inventory.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cohort-inventory
+          path: cohort-inventory.json
+          retention-days: 7
