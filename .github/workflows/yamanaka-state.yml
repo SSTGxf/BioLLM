@@ -7,6 +7,7 @@ on:
       - 'data/prepare_yamanaka_state.py'
       - 'tests/test_yamanaka_state_v2*.py'
       - 'data/yamanaka/reference_clock.json'
+      - 'data/yamanaka/cohorts.json'
       - 'data/prepare_yamanaka_seurat.R'
       - 'requirements-yamanaka.txt'
       - '.github/workflows/yamanaka-state.yml'
@@ -17,6 +18,7 @@ on:
       - 'data/prepare_yamanaka_state.py'
       - 'tests/test_yamanaka_state_v2*.py'
       - 'data/yamanaka/reference_clock.json'
+      - 'data/yamanaka/cohorts.json'
       - 'data/prepare_yamanaka_seurat.R'
       - 'requirements-yamanaka.txt'
       - '.github/workflows/yamanaka-state.yml'
@@ -40,7 +42,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements-yamanaka.txt
-      - run: python -m py_compile src/yamanaka_state.py src/yamanaka_state_v2.py src/yamanaka_state_v21.py src/yamanaka_temporal.py data/prepare_yamanaka_state.py
+      - run: python -m py_compile src/yamanaka_state.py src/yamanaka_state_v2.py src/yamanaka_state_v21.py src/yamanaka_state_v22.py src/yamanaka_temporal.py data/prepare_yamanaka_state.py
       - run: python -m unittest discover -s tests -p "test_yamanaka_state_v2*.py" -v
       - run: python src/yamanaka_state.py smoke --out model/yamanaka-ci-v1
       - run: python src/yamanaka_state_v2.py smoke
