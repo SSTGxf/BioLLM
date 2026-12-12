@@ -1,0 +1,6 @@
+# Local Yamanaka research data and generated runs
+/yamanaka-local/
+# Python local artifacts
+__pycache__/
+*.py[cod]
+.venv/
