@@ -10,6 +10,7 @@ from threadpoolctl import threadpool_limits
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 import yamanaka_state_v21 as v
 import yamanaka_state_v2 as base
+import yamanaka_temporal as temporal
 
 
 class ExtensionTests(unittest.TestCase):
@@ -71,6 +72,24 @@ class ExtensionTests(unittest.TestCase):
             pred=base.finite_prediction(m,X[120:])
         self.assertLess(np.abs(pred-y[120:]).mean(),
                         np.abs(np.median(y[:120])-y[120:]).mean())
+
+    def test_observed_temporal_forecast(self):
+        f=self.root/"long.csv"
+        with f.open("w",newline="") as handle:
+            w=csv.writer(handle)
+            w.writerow(["donor_id","time","value"])
+            for i in range(50):
+                for t in range(4):
+                    w.writerow([str(i),t,i+2*t])
+        r=temporal.forecast(f,synthetic=True)
+        self.assertLess(r["donor_macro_mae"],r["persistence_baseline_mae"])
+        self.assertEqual(r["training_donors"]+r["test_donors"],50)
+        with self.assertRaises(ValueError):
+            temporal.forecast(f)
+        with f.open("a",newline="") as handle:
+            csv.writer(handle).writerow(["0",0,10])
+        with self.assertRaises(ValueError):
+            temporal.forecast(f,synthetic=True)
 
     def test_evidence_graph(self):
         run=self.root/"run"
