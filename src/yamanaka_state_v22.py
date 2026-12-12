@@ -1,6 +1,7 @@
 """Yamanaka State v0.2.2: acquire and inspect observational cohort inputs.
 
-No real training is started by this module. Dataset audits are attestations,
+Training is explicit and guarded by readiness and synthetic smoke checks.
+Dataset audits are attestations,
 not automatic proof of data rights, donor independence or scientific validity.
 """
 import argparse
@@ -189,12 +190,15 @@ def main():
     d.add_argument("--confirm-data-rights",action="store_true",required=True)
     i=sub.add_parser("inspect")
     i.add_argument("--input",required=True)
-    r=sub.add_parser("ready")
-    r.add_argument("--input",required=True)
-    r.add_argument("--audit",required=True)
-    r.add_argument("--seed",type=int,default=42)
-    r.add_argument("--holdout-study")
-    r.add_argument("--out")
+    for command in ("ready","train"):
+        r=sub.add_parser(command)
+        r.add_argument("--input",required=True)
+        r.add_argument("--audit",required=True)
+        r.add_argument("--seed",type=int,default=42)
+        r.add_argument("--holdout-study")
+        r.add_argument("--out",required=command=="train")
+        if command=="train":
+            r.add_argument("--permutations",type=int,default=5)
     a=p.parse_args()
     if a.command=="inventory":
         result=inventory()
@@ -207,8 +211,15 @@ def main():
     elif a.command=="inspect":
         result=inspect_csv(a.input)
     else:
-        result=readiness(a.input,base.read_json(a.audit),a.seed,a.holdout_study)
-        if a.out:
+        audit=base.read_json(a.audit)
+        result=readiness(a.input,audit,a.seed,a.holdout_study)
+        if a.command=="train" and not result["blockers"]:
+            if Path(a.out).exists():
+                raise FileExistsError(a.out)
+            base.smoke()
+            result=base.run(a.input,a.out,a.seed,a.holdout_study,audit,
+                            permutations=a.permutations)
+        elif a.command=="ready" and a.out:
             if Path(a.out).exists():
                 raise FileExistsError(a.out)
             base.write_json(a.out,result)
