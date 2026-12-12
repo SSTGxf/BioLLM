@@ -63,6 +63,23 @@ below.
   model does not predict experimental outcomes. The tool layer
   grounds answers in real data; it does not replace experiments.
 
+## Yamanaka State v0.2.2 — real-data training readiness
+
+Adds the published cohort registry, live Zenodo file inventory, checksum
+verified acquisition, aggregate cohort inspection, and a guarded training
+entrypoint. Real biological data must be acquired and audited before
+training; the actual RDS has not yet been validated.
+
+```bash
+python -m pip install -r requirements-yamanaka.txt
+python -m unittest discover -s tests -p "test_yamanaka_state_v2*.py" -v
+python src/yamanaka_state_v22.py inventory
+```
+
+See [v0.2.2 training readiness protocol](docs/YAMANAKA-STATE-V22.md).
+The new training entrypoint requires readiness and a synthetic smoke gate.
+Data and run artifacts under yamanaka-local are excluded from Git.
+
 ## Yamanaka State v0.2.1 — research extensions
 
 Adds a Seurat RDS adapter, locked-feature multi-cohort harmonization,
