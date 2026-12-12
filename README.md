@@ -63,6 +63,23 @@ below.
   model does not predict experimental outcomes. The tool layer
   grounds answers in real data; it does not replace experiments.
 
+## Yamanaka State v0.1 — brain aging research
+
+The first observational cellular-state model is implemented separately
+from the protein sequence transformer. It trains cell-type-specific
+age-estimation models on adult donor-level gene expression, compares
+neuronal and glial patterns, and evaluates on disjoint donors or a
+held-out study. It is a research baseline, not a rejuvenation or
+clinical prediction engine.
+
+```bash
+python src/yamanaka_state.py smoke
+```
+
+See [the Yamanaka State research plan](docs/YAMANAKA-STATE.md) for
+the input format, data preparation, limitations and validation gates.
+No real-data performance is claimed yet.
+
 ## Quick start
 
 ```bash
