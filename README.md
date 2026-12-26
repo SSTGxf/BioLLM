@@ -1,5 +1,12 @@
 # BioLLM
 
+<p align="center">
+  <img src="https://img.shields.io/badge/FIELD-Biology-17b8a6?style=for-the-badge" alt="FIELD Biology" />
+  <img src="https://img.shields.io/badge/MODELS-2-64748b?style=for-the-badge" alt="MODELS 2" />
+  <img src="https://img.shields.io/badge/QA-Sinclair-2563eb?style=for-the-badge" alt="QA Sinclair" />
+  <img src="https://img.shields.io/badge/PROTEINS-Yamanaka-22c55e?style=for-the-badge" alt="PROTEINS Yamanaka" />
+</p>
+
 Two small transformer language models trained from scratch on
 biology, built to learn from. **Sinclair** studies biology and
 answers questions. **Yamanaka** works on protein sequences and
