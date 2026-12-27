@@ -1,0 +1,110 @@
+name: Cortex RC3 validation and release
+on:
+  push:
+    branches: [cortex-rc3]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-rdna.txt -r requirements-yamanaka.txt
+      - run: python -m unittest discover -s tests -v
+  vulkan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: SSTGxf/BioCompute-RDNA
+          ref: 2c641a1f40bd9e10b5a096b8ef1c9cd161480d92
+          path: BioCompute-RDNA
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-rdna.txt
+      - run: python backend/apply_cortex.py BioCompute-RDNA
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build libvulkan-dev glslc mesa-vulkan-drivers
+      - run: cmake -S BioCompute-RDNA -B BioCompute-RDNA/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build BioCompute-RDNA/build --target biocompute_apex_v2 biocompute_info --parallel 2
+      - run: python tests/native_vulkan_smoke.py --biocompute BioCompute-RDNA --build BioCompute-RDNA/build --device 0 --allow-other-device
+      - run: python tests/cortex_vulkan_smoke.py --biocompute BioCompute-RDNA --build BioCompute-RDNA/build
+  studio:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-rdna.txt pyinstaller
+      - uses: actions/checkout@v4
+        with:
+          repository: SSTGxf/BioCompute-RDNA
+          ref: 2c641a1f40bd9e10b5a096b8ef1c9cd161480d92
+          path: BioCompute-RDNA
+      - run: python backend/apply_cortex.py BioCompute-RDNA
+      - name: Install Vulkan SDK (headers, loader, glslc)
+        shell: pwsh
+        run: |
+          # LunarG's stable "latest" link; the installed version is recorded in the log.
+          $installer = Join-Path $env:RUNNER_TEMP "vulkan-sdk.exe"
+          Invoke-WebRequest "https://sdk.lunarg.com/sdk/download/latest/windows/vulkan-sdk.exe" -OutFile $installer
+          (Get-Item $installer).VersionInfo | Format-List ProductVersion, FileVersion
+          $root = "C:\VulkanSDK\current"
+          $p = Start-Process -FilePath $installer -ArgumentList "--root", $root, "--accept-licenses", "--default-answer", "--confirm-command", "install" -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { throw "Vulkan SDK install failed: $($p.ExitCode)" }
+          if (-not (Test-Path "$root\Bin\glslc.exe")) { throw "glslc missing after SDK install" }
+          "VULKAN_SDK=$root" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "$root\Bin" | Out-File $env:GITHUB_PATH -Append -Encoding utf8
+      - run: cmake -S BioCompute-RDNA -B native-build -A x64 -DCMAKE_POLICY_DEFAULT_CMP0091=NEW -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+      - run: cmake --build native-build --config Release --target biocompute_apex_v2 biocompute_info --parallel 4
+      - run: python studio.py --self-check
+      - run: python -m PyInstaller --noconfirm --clean --onefile --console --name BioLLM-Studio --add-data "configs;configs" --add-data "data/benchmark;data/benchmark" studio.py
+      - run: |
+          & .\dist\BioLLM-Studio.exe --self-check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\dist\BioLLM-Studio.exe --worker studio-yamanaka
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - run: python backend/portable_zip.py
+      - name: Test extracted distribution
+        run: |
+          Expand-Archive BioLLM-Studio-RC3-Windows-x64.zip -DestinationPath "$env:RUNNER_TEMP/Studio RC3"
+          Set-Location "$env:RUNNER_TEMP/Studio RC3"
+          & .\BioLLM-Studio.exe --portable-check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\BioLLM-Studio.exe --worker studio-yamanaka
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BioLLM-Studio-Windows
+          path: BioLLM-Studio-RC3-Windows-x64.*
+          if-no-files-found: error
+  release:
+    needs: [contract, vulkan, studio]
+    if: github.ref == 'refs/heads/cortex-rc3'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: BioLLM-Studio-Windows
+          path: release
+      - name: Publish verified prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0.0-rc3 >/dev/null 2>&1; then
+            echo "Release already exists; refusing to replace an existing release."
+            exit 1
+          fi
+          gh release create v1.0.0-rc3 release/*.zip release/*.sha256 --target "$GITHUB_SHA" --prerelease --title "BioLLM V1.0 RC3 - Sinclair" --notes-file docs/RC3.md

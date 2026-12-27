@@ -1,3 +1,7 @@
+# BioLLM Studio RC3 · Sinclair
+
+[Open saved models, generate text locally and export weights](docs/RC3.md). Training remains in the BioCompute tab.
+
 # BioLLM
 
 [RC2 portable Windows setup](docs/RC2.md) · [Download the full package](https://github.com/SSTGxf/BioLLM/releases/tag/v1.0.0-rc2)

@@ -41,7 +41,7 @@ class Job:
 
 class Studio:
     def __init__(self,window):
-        self.window=window;window.title("BioLLM Studio · Cortex RC2");window.geometry("1170x800");window.minsize(900,650)
+        self.window=window;window.title("BioLLM Studio · Sinclair RC3");window.geometry("1170x800");window.minsize(900,650)
         window.configure(bg="#111421")
         style=ttk.Style(window);style.theme_use("clam")
         style.configure(".",background="#171b2b",foreground="#e8eaf3",fieldbackground="#252b3f",font=("Segoe UI",10))
@@ -69,7 +69,34 @@ class Studio:
         self.status=tk.StringVar(value="Bundled Cortex · Ready for GPU check" if self.bundled else "Select a runtime")
         ttk.Label(top,textvariable=self.status).pack(side="right")
         tabs=ttk.Notebook(window);tabs.pack(fill="both",expand=True,padx=14)
-        train=ttk.Frame(tabs,padding=12);tabs.add(train,text="Training")
+        chat=ttk.Frame(tabs,padding=16);tabs.add(chat,text="Sinclair")
+        research=ttk.Frame(tabs,padding=14);tabs.add(research,text="Yamanaka")
+        train=ttk.Frame(tabs,padding=12);tabs.add(train,text="BioCompute · Training")
+        ttk.Label(chat,text="Sinclair  /  Local models",style="Header.TLabel").pack(anchor="w")
+        ttk.Label(chat,text="Open a completed run or exported model. No models yet? Train the offline starter under BioCompute.").pack(anchor="w",pady=6)
+        self.source=tk.StringVar()
+        row=ttk.Frame(chat);row.pack(fill="x")
+        self.library=ttk.Combobox(row,textvariable=self.source,state="readonly")
+        self.library.pack(side="left",expand=True,fill="x")
+        self.library.bind("<<ComboboxSelected>>",lambda e:self.safe(self.describe))
+        for label,fn in [("Open folder",self.open_model),("Refresh",self.refresh),("Export model",self.export_model)]:
+            ttk.Button(row,text=label,command=lambda f=fn:self.safe(f)).pack(side="left")
+        self.card=tk.StringVar()
+        ttk.Label(chat,textvariable=self.card,foreground="#83dfce",wraplength=820).pack(anchor="w",pady=8)
+        self.refresh()
+        self.editor=tk.Text(chat,height=4,bg="#252b3f",fg="white",insertbackground="white",wrap="word",padx=10,pady=8)
+        self.editor.pack(fill="x");self.editor.insert("1.0","What is a cell?")
+        row=ttk.Frame(chat);row.pack(fill="x",pady=8)
+        for k,v in [("Tokens","32"),("Temperature","0"),("Seed","42")]:
+            self.vars[k]=tk.StringVar(value=v)
+            ttk.Label(row,text=k).pack(side="left")
+            ttk.Entry(row,textvariable=self.vars[k],width=6).pack(side="left",padx=5)
+        for label,mode in [("Answer","answer"),("Continue text","continue"),("Score text","score")]:
+            ttk.Button(row,text=label,command=lambda m=mode:self.safe(lambda:self.infer(m))).pack(side="left",padx=2)
+        ttk.Label(chat,text="Local CPU · Temperature 0 selects the most likely token. Generated text is unverified. Starter runs are for testing.").pack(anchor="w")
+        self.chat=tk.Text(chat,bg="#111421",fg="#ddddeb",wrap="word",padx=14,pady=12,font=("Segoe UI",12))
+        self.chat.pack(fill="both",expand=True,pady=8)
+        ttk.Button(chat,text="Save output",command=lambda:self.safe(self.save_output)).pack(anchor="w")
         shortcut=ttk.Frame(train);shortcut.pack(fill="x",pady=8)
         ttk.Button(shortcut,text="Train offline starter",command=lambda:self.safe(self.starter)).pack(side="left")
         ttk.Label(shortcut,text="  New run · Included biology Q&A · Automatic Navi 10 detection").pack(side="left")
@@ -91,7 +118,16 @@ class Studio:
             ttk.Label(settings,text=label).grid(row=0,column=i,sticky="w")
             widget=ttk.Combobox(settings,textvariable=self.vars[key],values=options,state="readonly",width=20 if key=="profile" else 8) if options else ttk.Entry(settings,textvariable=self.vars[key],width=10)
             widget.grid(row=1,column=i,padx=(0,6),sticky="ew")
-        self.vars["model"].trace_add("write",lambda *_:self.vars["profile"].set("cortex-fp32" if self.val("model")=="147M" else "fp32"))
+            if key=="profile":profiles=widget;all_profiles=options
+        def changed(*_):
+            large=self.val("model")=="147M"
+            profiles.configure(values=rdna.CORTEX_PROFILES if large else all_profiles)
+            self.vars["profile"].set("cortex-fp32" if large else "fp32")
+            self.vars["microbatch"].set("1")
+            self.vars["resume"].set("")
+        self.vars["model"].trace_add("write",changed)
+        self.vars["run"].trace_add("write",lambda *_:self.vars["resume"].set(""))
+        ttk.Label(train,textvariable=self.vars["run"]).pack(anchor="w")
         actions=ttk.Frame(train);actions.pack(fill="x",pady=5)
         for label,cmd in [("Detect GPU",self.detect),("Memory estimate",self.estimate),("Prepare dataset",self.prepare),("Start / Resume",self.train),("Pause safely",self.pause),("Use latest checkpoint",self.latest)]:
             ttk.Button(actions,text=label,command=lambda c=cmd:self.safe(c)).pack(side="left",padx=3)
@@ -99,14 +135,15 @@ class Studio:
         ttk.Label(train,textvariable=self.metric,style="Metric.TLabel").pack(anchor="w",pady=5)
         self.chart=tk.Canvas(train,height=115,bg="#111421",highlightthickness=0);self.chart.pack(fill="x");self.chart.bind("<Configure>",lambda e:self.draw())
         self.log=tk.Text(train,height=10,bg="#111421",fg="#d5d8e5",insertbackground="white",font=("Consolas",10),wrap="word");self.log.pack(fill="both",expand=True,pady=5)
-        chat=ttk.Frame(tabs,padding=14);tabs.add(chat,text="Sinclair")
-        ttk.Entry(chat,textvariable=self.vars["prompt"]).pack(fill="x")
-        ttk.Button(chat,text="Generate from latest checkpoint",command=lambda:self.safe(self.generate)).pack(anchor="w",pady=10)
-        ttk.Label(chat,text="Generated text is unverified and not medical advice. Output appears below.").pack(anchor="w")
-        self.chat=tk.Text(chat,bg="#111421",fg="#ddddeb",wrap="word");self.chat.pack(fill="both",expand=True)
-        research=ttk.Frame(tabs,padding=14);tabs.add(research,text="Yamanaka / Trinity")
-        ttk.Label(research,text="Synthetic model demonstration and local allowlisted job profiles.").pack(anchor="w")
-        ttk.Button(research,text="Run Yamanaka numerical demonstration",command=lambda:self.safe(self.yamanaka)).pack(anchor="w",pady=6)
+        ttk.Label(research,text="Yamanaka  /  Two-state simulation",style="Header.TLabel").pack(anchor="w")
+        ttk.Label(research,text="Synthetic, dimensionless teaching model. No biological predictions.").pack(anchor="w")
+        controls=ttk.Frame(research);controls.pack(fill="x",pady=8)
+        for k,v in [("Initial A","0.8"),("A → B","0.1"),("B → A","0.05"),("Duration","10")]:
+            self.vars[k]=tk.StringVar(value=v)
+            ttk.Label(controls,text=k).pack(side="left")
+            ttk.Entry(controls,textvariable=self.vars[k],width=8).pack(side="left",padx=5)
+        ttk.Button(controls,text="Simulate",command=lambda:self.safe(self.yamanaka)).pack(side="left")
+        self.plot=tk.Canvas(research,bg="#111421",height=200,highlightthickness=0);self.plot.pack(fill="x")
         ttk.Button(research,text="Generate Trinity worker profiles",command=lambda:self.safe(self.trinity)).pack(anchor="w")
         self.research=tk.Text(research,bg="#111421",fg="#ddddeb",wrap="word");self.research.pack(fill="both",expand=True,pady=8)
         self.output=self.log;self.metrics={};self.window.after(100,self.poll);window.protocol("WM_DELETE_WINDOW",self.close)
@@ -125,6 +162,7 @@ class Studio:
     def launch(self,args,output=None):
         if self.job.active:raise RuntimeError("Wait for the active job")
         self.output=output or self.log;self.output.delete("1.0","end")
+        self.active_run=self.val("run")
         self.job.start(args);self.status.set("Running")
     def detect(self):self.launch(["info",*self.runtime()])
     def estimate(self):
@@ -149,19 +187,70 @@ class Studio:
         self.vars["run"].set(str(run));self.vars["resume"].set("")
         self.train(True)
     def train(self,starter=False):
-        args=["train","--run",self.val("run"),*self.runtime(),"--profile",self.val("profile"),"--steps",self.val("steps"),
+        if not starter:self.check_selection()
+        args=["train","--expected-model",self.val("model"),"--run",self.val("run"),*self.runtime(),"--profile",self.val("profile"),"--steps",self.val("steps"),
               "--microbatch",self.val("microbatch"),"--budget-mib",self.val("budget"),"--interval",self.val("interval")]
         if self.val("resume"):args+=["--resume",self.val("resume")]
         if starter:args=["starter",self.val("run"),self.val("model"),*args]
         self.loss=[];self.metrics={};self.launch(args)
+    def check_selection(self):
+        cfg=rdna.resolve_config(Path(self.val("run"))/"config.yaml")
+        rdna.check_model(cfg,self.val("model"))
     def latest(self):
+        self.check_selection()
         run,cfg,_=rdna.load_run(self.val("run"));p,report=rdna.latest_checkpoint(run,cfg)
         self.vars["resume"].set(str(p));self.log.insert("end",f"Checkpoint step {report['step']} selected. Keep original profile and batch.\n")
     def pause(self):
         if not self.job.active or not self.job.training:raise ValueError("No active training job")
         self.job.stop();self.status.set("Pause requested at next training step")
-    def generate(self):self.launch(["generate","--run",self.val("run"),*self.runtime(),"--prompt",f"Q: {self.val('prompt')}\nA:","--tokens","32"],self.chat)
-    def yamanaka(self):self.launch(["studio-yamanaka"],self.research)
+    def refresh(self):
+        root=Path.home()/"BioLLM"/"runs"
+        paths=sorted((str(p.parent) for p in root.glob("*/latest.json")),reverse=True)
+        self.library.configure(values=paths)
+        if paths and not self.source.get():self.source.set(paths[0])
+        if self.source.get():
+            try:self.describe()
+            except Exception as exc:self.card.set(str(exc))
+    def describe(self):
+        self.card.set("")
+        if not self.source.get():raise ValueError("Open a completed run or exported model first")
+        folder=Path(self.source.get())
+        if (folder/"sinclair.json").exists():
+            card=rdna.read_json(folder/"sinclair.json")
+            m=card["model"];info="Standalone weights"
+        else:
+            name=rdna.read_json(folder/"latest.json")["attempt"]
+            if Path(name).name!=name or not name.startswith("attempt-"):raise ValueError("Invalid attempt")
+            card=rdna.read_json(folder/name/"summary.json")
+            m=rdna.resolve_config(folder/"config.yaml")["model"]
+            info=f"Sampled validation loss {card['metrics']['validation_loss']:.4f}"
+        self.card.set(f"{rdna.parameter_count(m):,} parameters   ·   {m['n_layer']} layers   ·   {m['block_size']} context   ·   Step {card['step']}   ·   {info}")
+    def open_model(self):
+        path=filedialog.askdirectory()
+        if path:self.source.set(path);self.describe()
+    def export_model(self):
+        self.describe()
+        path=filedialog.askdirectory(title="Choose parent for a new Sinclair model folder")
+        if path:self.launch(["sinclair","export",self.source.get(),str(Path(path)/datetime.now().strftime("Sinclair-%Y%m%d-%H%M%S"))],self.chat)
+    def infer(self,mode):
+        self.describe()
+        prompt=self.editor.get("1.0","end-1c")
+        if not prompt.strip():raise ValueError("Enter a prompt")
+        if mode=="answer":prompt=f"Q: {prompt.strip()}\nA:"
+        self.launch(["sinclair",mode,self.source.get(),prompt,self.val("Tokens"),self.val("Temperature"),self.val("Seed")],self.chat)
+    def save_output(self):
+        path=filedialog.asksaveasfilename(defaultextension=".txt")
+        if path:Path(path).write_text(self.chat.get("1.0","end-1c"),encoding="utf-8")
+    def yamanaka(self):
+        from src.yamanaka_simulation import Scenario
+        from src.yamanaka_sensitivity import sensitivity
+        result=sensitivity(Scenario(*(float(self.val(k)) for k in ("Initial A","A → B","B → A","Duration"))))
+        points=result["base"]["trajectory"]
+        c=self.plot;c.delete("all")
+        for j,(key,color) in enumerate([("state_a","#83dfce"),("state_b","#b6a2ff")]):
+            c.create_line(*[v for i,p in enumerate(points) for v in (20+i*(c.winfo_width()-40)/(len(points)-1),175-145*p[key])],fill=color,width=3)
+            c.create_text(90+180*j,14,text=f"{key} end {points[-1][key]:.4f}",fill=color)
+        self.research.delete("1.0","end");self.research.insert("end",json.dumps(result,indent=2))
     def trinity(self):
         self.launch(["studio-trinity","--run",self.val("run"),*self.runtime(),"--steps",self.val("steps"),"--profile",self.val("profile"),"--microbatch",self.val("microbatch")],self.research)
     def poll(self):
@@ -170,12 +259,15 @@ class Studio:
                 kind,value=self.events.get_nowait()
                 if kind=="line":
                     self.output.insert("end",value);self.output.see("end");self.job.observe(value)
-                    for k,v in re.findall(r"(step|loss|tokens_per_second|allocated_bytes_including_staging)=([0-9.eE+\-]+)",value):
+                    if not self.job.training:continue
+                    for k,v in re.findall(r"(?<!\S)(step|loss|validation_loss|tokens_per_second|allocated_bytes_including_staging)=([0-9.eE+\-]+)",value):
                         self.metrics[k]=float(v)
                     if value.startswith("step=") and "loss" in self.metrics:self.loss.append(self.metrics["loss"]);self.draw()
-                    m=self.metrics;self.metric.set(f"Step {m.get('step','—')}   Loss {m.get('loss','—')}   Tokens/s {m.get('tokens_per_second','—')}   Allocated {round(m['allocated_bytes_including_staging']/2**20) if 'allocated_bytes_including_staging' in m else '—'} MiB")
+                    m=self.metrics;self.metric.set(f"Step {m.get('step','—')}   Train {m.get('loss','—')}   Val {m.get('validation_loss','—')}   Tokens/s {m.get('tokens_per_second','—')}   Allocated {round(m['allocated_bytes_including_staging']/2**20) if 'allocated_bytes_including_staging' in m else '—'} MiB")
                 else:
                     self.job.active=False;self.status.set("Completed" if value==0 else f"Failed (exit {value})")
+                    if self.job.training and value==0:
+                        self.source.set(self.active_run);self.refresh()
                     if hasattr(self,"prepare_temp"):self.prepare_temp.unlink(missing_ok=True);del self.prepare_temp
         except queue.Empty:pass
         self.window.after(100,self.poll)

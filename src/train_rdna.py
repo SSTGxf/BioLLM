@@ -239,8 +239,18 @@ def parse_metrics(log):
             steps.append({k:fields[k] for k in ("step","loss","lr","tokens_per_second") if k in fields})
     return {"metrics":fields,"step_records":steps,"precision_events":fallbacks}
 
-def train(run,backend,cli,build,device,profile,microbatch,budget,interval,steps,resume=None,initial_pt=None):
+def check_model(cfg, expected):
+    if expected is None:
+        return
+    name = {"54M":"sinclair-v0.5.yaml","147M":"sinclair-150m-cortex.yaml"}[expected]
+    template = resolve_config(ROOT/"configs"/name)["model"]
+    if any(cfg["model"][k] != template[k] for k in ("n_layer","n_head","n_embd","block_size")):
+        raise ValueError(f"Selected {expected} conflicts with prepared run ({cfg['model']['n_layer']} layers, width {cfg['model']['n_embd']}). Choose a matching run or start a new offline starter.")
+
+
+def train(run,backend,cli,build,device,profile,microbatch,budget,interval,steps,resume=None,initial_pt=None,expected_model=None):
     run,cfg,manifest=load_run(run)
+    check_model(cfg,expected_model)
     s=settings_for(backend,cfg,build,device,profile,microbatch,budget,interval,steps)
     identity=backend_identity(backend,cli,s)
     invariant={"settings":{k:v for k,v in asdict(s).items() if k not in ("steps","interval","build","device")},
@@ -345,6 +355,7 @@ def main():
             q.add_argument("--profile",choices=("reference","fp32","mixed","v31-fp32","v31-mixed")+CORTEX_PROFILES,default="fp32")
             q.add_argument("--microbatch",type=int,default=2);q.add_argument("--budget-mib",type=int,default=5120)
             q.add_argument("--interval",type=int,default=250);q.add_argument("--steps",type=int)
+            q.add_argument("--expected-model",choices=["54M","147M"])
             q.add_argument("--resume");q.add_argument("--initial-pt")
         elif action=="generate":
             q.add_argument("--prompt",required=True);q.add_argument("--tokens",type=int,default=32)
@@ -361,7 +372,7 @@ def main():
     if a.action=="info": print(json.dumps(devices,indent=2));return
     device=select_device(devices,a.device,a.allow_other_device)
     if a.action=="train":
-        result=train(a.run,backend,cli,a.build,device,a.profile,a.microbatch,a.budget_mib,a.interval,a.steps,a.resume,a.initial_pt)
+        result=train(a.run,backend,cli,a.build,device,a.profile,a.microbatch,a.budget_mib,a.interval,a.steps,a.resume,a.initial_pt,a.expected_model)
         print(json.dumps({k:v for k,v in result.items() if k!="step_records"},indent=2))
     else:
         print(generate(a.run,backend,a.build,device,a.prompt,a.tokens))

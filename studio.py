@@ -6,6 +6,16 @@ def main():
         check();return
     if len(sys.argv)>1 and sys.argv[1]=="--worker":
         del sys.argv[1]
+        if sys.argv[1]=="sinclair":
+            from src.sinclair import export,run
+            mode,folder,*options=sys.argv[2:]
+            if mode=="export":
+                export(folder,options[0])
+                print("Saved standalone model in",options[0])
+            else:
+                prompt,count,temp,seed=options
+                run(folder,mode,prompt,int(count),float(temp),int(seed))
+            return
         if sys.argv[1]=="starter":
             from src.portable import prepare_starter
             from src import train_rdna as rdna

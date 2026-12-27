@@ -33,5 +33,8 @@ def check():
             backend.train_command(s,run/"train.u32",run/"val.u32",run/"result.bin",run/"options.txt")
     win=tk.Tk();win.withdraw();app=Studio(win);win.update_idletasks()
     assert Path(app.val("backend"))==RUNTIME and Path(app.val("build"))==RUNTIME
+    app.vars["model"].set("147M")
+    assert app.val("profile")=="cortex-fp32" and app.val("microbatch")=="1"
+    app.yamanaka()
     win.destroy()
     print("Extracted Studio UI, backend, shaders and both starter datasets checked")

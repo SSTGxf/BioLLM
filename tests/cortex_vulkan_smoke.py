@@ -32,5 +32,8 @@ def main():
         mixed=train_to("cortex-mixed-offload",3)
         assert math.isfinite(mixed["metrics"]["validation_loss"])
         assert rdna.generate(run,backend,a.build,device,"Leaves",2)
+        from src import sinclair
+        sinclair.export(run,root/"portable")
+        sinclair.run(root/"portable","continue","Leaves",2,0,42)
         print("CORTEX_PARITY_PASS software Vulkan; resident/offload/resume, mixed finite, inference")
 if __name__=="__main__":main()
