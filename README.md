@@ -1,5 +1,7 @@
 # BioLLM
 
+[RC2 portable Windows setup](docs/RC2.md) · [Download the full package](https://github.com/SSTGxf/BioLLM/releases/tag/v1.0.0-rc2)
+
 <p align="center">
   <img src="https://img.shields.io/badge/FIELD-Biology-17b8a6?style=for-the-badge" alt="FIELD Biology" />
   <img src="https://img.shields.io/badge/MODELS-2-64748b?style=for-the-badge" alt="MODELS 2" />

@@ -1,8 +1,23 @@
 """BioLLM Studio entry point, including packaged worker mode."""
 import sys,json
 def main():
+    if "--portable-check" in sys.argv:
+        from src.portable import check
+        check();return
     if len(sys.argv)>1 and sys.argv[1]=="--worker":
         del sys.argv[1]
+        if sys.argv[1]=="starter":
+            from src.portable import prepare_starter
+            from src import train_rdna as rdna
+            from pathlib import Path
+            run=Path(sys.argv[2]);large=sys.argv[3]=="147M"
+            del sys.argv[1:4]
+            backend,_=rdna.load_backend(sys.argv[sys.argv.index("--biocompute")+1])
+            device=rdna.select_device(rdna.inventory(backend,sys.argv[sys.argv.index("--build")+1]))
+            print("Selected",device["name"],flush=True)
+            print("Preparing offline starter in",run,flush=True)
+            prepare_starter(run,large)
+            rdna.main();return
         if sys.argv[1]=="studio-yamanaka":
             from src.yamanaka_sensitivity import sensitivity
             print(json.dumps(sensitivity(),indent=2));return

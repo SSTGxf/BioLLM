@@ -6,6 +6,8 @@ from tkinter import ttk,filedialog,messagebox
 import yaml
 from src import train_rdna as rdna
 from src.memory_plan import plan
+from src.portable import RUNTIME
+from datetime import datetime
 
 ROOT=rdna.ROOT
 def worker_command(args):
@@ -17,7 +19,7 @@ class Job:
         self.events=events;self.active=False;self.stop_path=None;self.stop_pending=False
     def start(self,args):
         if self.active:raise RuntimeError("A job is already running")
-        self.active=True;self.training=args[0]=="train";self.stop_path=None;self.stop_pending=False
+        self.active=True;self.training=args[0] in ("train","starter");self.stop_path=None;self.stop_pending=False
         def run():
             try:
                 p=subprocess.Popen(worker_command(args),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
@@ -39,7 +41,7 @@ class Job:
 
 class Studio:
     def __init__(self,window):
-        self.window=window;window.title("BioLLM Studio · Cortex RC1");window.geometry("1170x800");window.minsize(900,650)
+        self.window=window;window.title("BioLLM Studio · Cortex RC2");window.geometry("1170x800");window.minsize(900,650)
         window.configure(bg="#111421")
         style=ttk.Style(window);style.theme_use("clam")
         style.configure(".",background="#171b2b",foreground="#e8eaf3",fieldbackground="#252b3f",font=("Segoe UI",10))
@@ -47,19 +49,36 @@ class Studio:
         style.configure("TNotebook.Tab",padding=10)
         style.configure("Header.TLabel",font=("Segoe UI",20,"bold"),foreground="#c9b9ff")
         style.configure("Metric.TLabel",font=("Segoe UI",15,"bold"),foreground="#b6a2ff")
+        style.map("TCombobox",fieldbackground=[("readonly","#252b3f")],foreground=[("readonly","#ffffff")])
+        style.map("TNotebook.Tab",background=[("selected","#6647ae"),("!selected","#272d45")],foreground=[("selected","white"),("!selected","#dcdff5")])
+        style.map("TButton",background=[("active","#58438a")])
+        window.option_add("*TCombobox*Listbox.foreground","#111421")
+        window.option_add("*TCombobox*Listbox.background","white")
         self.events=queue.Queue();self.job=Job(self.events);self.loss=[]
         self.vars={k:tk.StringVar(value=v) for k,v in {
           "backend":os.getenv("BIOCOMPUTE_ROOT",""),"build":os.getenv("BIOCOMPUTE_BUILD",""),
           "run":str(Path.home()/"BioLLM"/"runs"/"sinclair"),"train":"","val":"",
           "model":"54M","profile":"fp32","device":"auto","steps":"100","microbatch":"1","budget":"5120","interval":"25",
           "resume":"","prompt":"What is a cell?"}.items()}
+        self.bundled=(RUNTIME/"tools/biocompute_cli.py").is_file()
+        if self.bundled:
+            for key in ("backend","build"):self.vars[key].set(str(RUNTIME))
+            self.vars["steps"].set("10")
         top=ttk.Frame(window,padding=16);top.pack(fill="x")
         ttk.Label(top,text="BioLLM Studio",style="Header.TLabel").pack(side="left")
-        self.status=tk.StringVar(value="Idle · No runtime connected")
+        self.status=tk.StringVar(value="Bundled Cortex · Ready for GPU check" if self.bundled else "Select a runtime")
         ttk.Label(top,textvariable=self.status).pack(side="right")
         tabs=ttk.Notebook(window);tabs.pack(fill="both",expand=True,padx=14)
         train=ttk.Frame(tabs,padding=12);tabs.add(train,text="Training")
-        config=ttk.Frame(train);config.pack(fill="x")
+        shortcut=ttk.Frame(train);shortcut.pack(fill="x",pady=8)
+        ttk.Button(shortcut,text="Train offline starter",command=lambda:self.safe(self.starter)).pack(side="left")
+        ttk.Label(shortcut,text="  New run · Included biology Q&A · Automatic Navi 10 detection").pack(side="left")
+        config=ttk.Frame(train)
+        if not self.bundled:config.pack(fill="x")
+        def toggle():
+            if config.winfo_manager():config.pack_forget()
+            else:config.pack(after=shortcut,fill="x")
+        ttk.Button(shortcut,text="Custom data / paths",command=toggle).pack(side="right")
         entries=[("BioCompute source","backend",True),("Vulkan build directory","build",True),("Prepared run folder","run",True),
                  ("Training text","train",False),("Validation text","val",False),("Resume checkpoint (optional)","resume",False)]
         for i,(label,key,folder) in enumerate(entries):
@@ -72,6 +91,7 @@ class Studio:
             ttk.Label(settings,text=label).grid(row=0,column=i,sticky="w")
             widget=ttk.Combobox(settings,textvariable=self.vars[key],values=options,state="readonly",width=20 if key=="profile" else 8) if options else ttk.Entry(settings,textvariable=self.vars[key],width=10)
             widget.grid(row=1,column=i,padx=(0,6),sticky="ew")
+        self.vars["model"].trace_add("write",lambda *_:self.vars["profile"].set("cortex-fp32" if self.val("model")=="147M" else "fp32"))
         actions=ttk.Frame(train);actions.pack(fill="x",pady=5)
         for label,cmd in [("Detect GPU",self.detect),("Memory estimate",self.estimate),("Prepare dataset",self.prepare),("Start / Resume",self.train),("Pause safely",self.pause),("Use latest checkpoint",self.latest)]:
             ttk.Button(actions,text=label,command=lambda c=cmd:self.safe(c)).pack(side="left",padx=3)
@@ -118,10 +138,21 @@ class Studio:
         with f:yaml.safe_dump(cfg,f)
         self.prepare_temp=Path(f.name)
         self.launch(["prepare","--config",f.name,"--run",self.val("run")])
-    def train(self):
+    def starter(self):
+        if self.job.active:raise RuntimeError("Wait for the current job")
+        if self.val("device")!="auto":raise ValueError("Use auto for the offline starter")
+        steps=int(self.val("steps"))
+        if not 1<=steps<=100:raise ValueError("Choose 1–100 starter steps. Continue using Resume after that.")
+        if self.val("model")=="147M" and self.val("profile") not in rdna.CORTEX_PROFILES:
+            raise ValueError("Choose a cortex profile for 147M")
+        run=Path.home()/"BioLLM"/"runs"/(self.val("model")+"-"+datetime.now().strftime("%Y%m%d-%H%M%S-%f"))
+        self.vars["run"].set(str(run));self.vars["resume"].set("")
+        self.train(True)
+    def train(self,starter=False):
         args=["train","--run",self.val("run"),*self.runtime(),"--profile",self.val("profile"),"--steps",self.val("steps"),
               "--microbatch",self.val("microbatch"),"--budget-mib",self.val("budget"),"--interval",self.val("interval")]
         if self.val("resume"):args+=["--resume",self.val("resume")]
+        if starter:args=["starter",self.val("run"),self.val("model"),*args]
         self.loss=[];self.metrics={};self.launch(args)
     def latest(self):
         run,cfg,_=rdna.load_run(self.val("run"));p,report=rdna.latest_checkpoint(run,cfg)
