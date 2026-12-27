@@ -30,6 +30,22 @@ import shutil
 import sys
 import time
 
+# Route native training before importing PyTorch (not required on Vulkan).
+if __name__ == "__main__" and "--backend" in sys.argv:
+    i = sys.argv.index("--backend")
+    if i + 1 >= len(sys.argv):
+        raise SystemExit("--backend requires torch or rdna")
+    selected = sys.argv[i + 1]
+    del sys.argv[i:i+2]
+    if selected == "rdna":
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        import runpy
+        runpy.run_module("src.train_rdna", run_name="__main__")
+        raise SystemExit(0)
+    if selected != "torch":
+        raise SystemExit("--backend requires torch or rdna")
+
 import numpy as np
 import torch
 import yaml

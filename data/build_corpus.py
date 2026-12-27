@@ -117,11 +117,11 @@ def clean_open_sources(raw):
 
 def sample_slices(text, target_chars, seed=0):
     """Evenly spaced slices across the whole book, as a list."""
-    if len(text) <= target_chars:
-        return [text]
     rng = random.Random(seed)
     n_slices = 48
-    slice_len = target_chars // n_slices
+    if min(len(text), target_chars) < n_slices * 100:
+        raise ValueError("source too short for 48 independent textbook slices")
+    slice_len = min(len(text), target_chars) // n_slices
     step = len(text) // n_slices
     parts = []
     for i in range(n_slices):

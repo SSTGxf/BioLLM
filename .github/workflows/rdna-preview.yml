@@ -1,0 +1,49 @@
+name: BioLLM native preview
+on:
+  push:
+    paths:
+      - 'src/train_rdna.py'
+      - 'src/native_checkpoint.py'
+      - 'src/yamanaka_simulation.py'
+      - 'src/research_bridge.py'
+      - 'src/trinity_jobs.py'
+      - 'tests/test_v1_preview.py'
+      - 'tests/native_vulkan_smoke.py'
+      - '.github/workflows/rdna-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-rdna.txt
+      - run: python -m unittest discover -s tests -p test_v1_preview.py -v
+  software-vulkan:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: ['e540717df0deeca8be61974f9420f710b9daeacd','2c641a1f40bd9e10b5a096b8ef1c9cd161480d92']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: SSTGxf/BioCompute-RDNA
+          ref: ${{ matrix.revision }}
+          path: BioCompute-RDNA
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-rdna.txt
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build libvulkan-dev glslc mesa-vulkan-drivers
+      - run: cmake -S BioCompute-RDNA -B BioCompute-RDNA/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build BioCompute-RDNA/build --target biocompute_apex_v2 biocompute_info --parallel 2
+      - run: python tests/native_vulkan_smoke.py --biocompute BioCompute-RDNA --build BioCompute-RDNA/build --device 0 --allow-other-device

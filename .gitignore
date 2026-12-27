@@ -4,3 +4,13 @@
 __pycache__/
 *.py[cod]
 .venv/
+
+# Native run artifacts, source downloads, and generated splits
+/rdna-runs/
+/data/open-sources/
+/data/open-sources-raw.txt
+/data/corpus_train*.txt
+/data/corpus_val*.txt
+/data/corpus_e002.txt
+/data/corpus_v04.txt
+/model/**/*.pt

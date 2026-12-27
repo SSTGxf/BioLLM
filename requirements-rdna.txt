@@ -1,0 +1,2 @@
+# Native Vulkan execution uses the external BioCompute build, no Torch/CUDA.
+PyYAML>=6.0

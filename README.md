@@ -26,6 +26,19 @@ version of it is: a small model that answers introductory
 biology cleanly, says what it does not know, and gets better
 every time a user corrects it.
 
+## BioLLM V1 development preview — AMD native training
+
+Sinclair v0.5 now has an opt-in native Vulkan training workflow using
+BioCompute-RDNA v0.9.6 or experimental Apex V3.1 v0.9.7.1. The preview
+includes RX 5700-class adapter selection, train-only tokenization, fixed
+schedule checkpoint/resume, inference and weight export, a separate ~147M
+PyTorch architecture configuration, a synthetic Yamanaka numerical teaching
+model, a simulation-backed Sinclair research bridge and local Trinity
+job-profile generation. These are code capabilities, not trained-model
+results or physical GPU validation.
+
+See [Windows RX 5700 XT quick start and validation gates](docs/BIOLLM-V1-PREVIEW.md).
+
 ## The two models
 
 | | Sinclair | Yamanaka |

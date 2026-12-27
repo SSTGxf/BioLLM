@@ -46,13 +46,20 @@ SYSTEM_PROMPT = (
 
 
 def call_local_model(prompt: str) -> str:
-    if not GENERATOR.is_file():
+    native_run = os.getenv("BIOLLM_NATIVE_RUN", "").strip()
+    if native_run:
+        command = [sys.executable, str(ROOT / "src" / "train_rdna.py"), "generate",
+                   "--run", native_run, "--prompt", f"Q: {prompt}\nA:", "--tokens", "32"]
+    else:
+        command = [sys.executable, str(GENERATOR), "--config",
+                   os.getenv("BIOLLM_CONFIG", str(ROOT / "configs/sinclair.yaml")), "--prompt", prompt]
+    if not native_run and not GENERATOR.is_file():
         raise RuntimeError(
             "The BioLLM local model is not present in this checkout. "
             "Add src/generate.py and its model files to enable local inference."
         )
     run = subprocess.run(
-        [sys.executable, str(GENERATOR), "--prompt", prompt],
+        command,
         cwd=str(ROOT), capture_output=True, text=True, timeout=180
     )
     if run.returncode != 0:
@@ -111,9 +118,12 @@ def reply(message, history):
 
 
 def test_interface():
+    native_run = os.getenv("BIOLLM_NATIVE_RUN", "").strip()
     local_ready = GENERATOR.is_file()
     api_ready = bool(os.getenv("OPENAI_API_KEY", "").strip())
-    if local_ready:
+    if native_run:
+        model_status = "Native run configured; Vulkan adapter and checkpoint are checked at inference time."
+    elif local_ready:
         model_status = "Local BioLLM generator found."
     elif api_ready:
         model_status = "OpenAI API key detected; API model can be called."
