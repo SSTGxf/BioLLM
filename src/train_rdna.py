@@ -23,7 +23,8 @@ sys.path.insert(0, str(ROOT))
 from src.native_checkpoint import inspect_checkpoint, parameter_count, export_torch
 from src.tokenizer import BPETokenizer
 
-SUPPORTED = {"0.9.6", "0.9.7.1"}
+SUPPORTED = {"0.9.6", "0.9.7.1", "0.9.7.1-cortex"}
+CORTEX_PROFILES = ("cortex-fp32","cortex-mixed","cortex-offload","cortex-mixed-offload")
 DEFAULT_CONFIG = ROOT / "configs/sinclair-v0.5.yaml"
 
 def sha(path):
@@ -51,7 +52,7 @@ def validate_config(cfg):
     if cfg.get("seed",42)!=42:
         raise ValueError("BioCompute native runtime currently fixes seed=42")
     m=cfg["model"]
-    for k,lo,hi in (("n_embd",1,640),("n_layer",1,10),("n_head",1,32),("block_size",1,128)):
+    for k,lo,hi in (("n_embd",1,1024 if cfg.get("native_cortex") else 640),("n_layer",1,12 if cfg.get("native_cortex") else 10),("n_head",1,32),("block_size",1,128)):
         if type(m[k]) is not int or not lo<=m[k]<=hi:
             raise ValueError(f"Native runtime limit: {k} must be {lo}..{hi}; use PyTorch for 150M")
     if m["n_embd"]%m["n_head"]:
@@ -100,6 +101,9 @@ def prepare(config,run,tokenizer=None):
         raise ValueError("Train and validation must be different files")
     text,validation=train.read_text(encoding="utf-8"),val.read_text(encoding="utf-8")
     audit=audit_split(text,validation)
+    from src.dataset_audit import audit as detailed_audit
+    audit.update(detailed_audit(train,val,ROOT/"data/benchmark/biology_qa_benchmark_v04.json"))
+    if audit["sealed_prompt_ids"]:raise ValueError("Normalized sealed benchmark prompt detected")
     tok=BPETokenizer.load(tokenizer) if tokenizer else BPETokenizer.train(text,cfg["tokenizer"]["vocab_size"])
     if set(tok.vocab.values())!=set(range(len(tok.vocab))) or not 2<=tok.vocab_size<=cfg["tokenizer"]["vocab_size"]:
         raise ValueError("Tokenizer has invalid/noncontiguous vocabulary IDs")
@@ -186,13 +190,24 @@ def settings_for(backend,cfg,build,device,profile,microbatch,budget,interval,ste
         min_lr=t.get("min_lr",0),warmup=t.get("warmup_steps",0),schedule=t["steps"],
         accumulation=t["batch_size"]//microbatch,decay=t.get("weight_decay",.01),
         clip=t.get("grad_clip",1),interval=interval,budget_mib=budget)
+    if cfg.get("native_cortex") and backend.VERSION!="0.9.7.1-cortex":
+        raise ValueError("Large native config requires patched Cortex backend")
+    if cfg.get("native_cortex") and profile not in CORTEX_PROFILES:
+        raise ValueError("Large native config requires an explicit Cortex profile")
+    if profile in CORTEX_PROFILES:
+        if backend.VERSION!="0.9.7.1-cortex":
+            raise ValueError("Cortex profile requires the patched backend")
+        s.recompute=True
+        s.cpu_offload=profile.endswith("offload")
+        s.mixed="mixed" in profile
+        s.dynamic_scale=s.mixed
     if profile!="reference":
         s.fast_path=s.v22=s.deep_v22=True
         s.fused_qkv=True
     if profile in ("mixed","v31-mixed"):
         s.mixed=s.dynamic_scale=True  # packed inputs, FP32 accumulation
     if profile.startswith("v31"):
-        if backend.VERSION!="0.9.7.1":
+        if backend.VERSION not in ("0.9.7.1","0.9.7.1-cortex"):
             raise ValueError("V3.1 profile requires BioCompute 0.9.7.1")
         s.apex_v31=True
     if not 256<=budget<=6144:
@@ -215,7 +230,8 @@ def parse_metrics(log):
             fallbacks.append(line)
         for key,value in re.findall(r"\b([a-z][a-z0-9_]+)=([^\s]+)",line):
             if key in {"step","loss","lr","tokens_per_second","validation_loss","validation_batches","training_tokens",
-                       "training_wall_seconds","training_wall_seconds_including_validation","end_to_end_tokens_per_second","final_loss"}:
+                       "training_wall_seconds","training_wall_seconds_including_validation","end_to_end_tokens_per_second","final_loss","allocated_bytes_including_staging","vram_process_usage_peak_bytes","host_moment_bytes"}:
+                if value=="unavailable":continue
                 v=float(value)
                 if not math.isfinite(v): raise ValueError(f"Nonfinite reported {key}")
                 fields[key]=v
@@ -239,7 +255,7 @@ def train(run,backend,cli,build,device,profile,microbatch,budget,interval,steps,
             raise ValueError("Resume settings, backend binaries, device or data changed")
         old=inspect_checkpoint(resume,cfg["model"])
         if old["step"]>=s.steps: raise ValueError("Resume target must exceed checkpoint step")
-    attempt=Path(tempfile.mkdtemp(prefix="attempt-",dir=run))
+    attempt=Path(tempfile.mkdtemp(prefix="attempt-",dir=run)).resolve()
     checkpoint=attempt/"checkpoint.bin"
     initial=""
     if initial_pt:
@@ -304,7 +320,7 @@ def generate(run,backend,build,device,prompt,count):
     tok=BPETokenizer.load(run/"tokenizer.json")
     ids=tok.encode(prompt)
     if not ids:raise ValueError("Prompt is empty")
-    s=settings_for(backend,cfg,build,device,"reference",1,5120,0,1)
+    s=settings_for(backend,cfg,build,device,"cortex-fp32" if cfg.get("native_cortex") else "reference",1,5120,0,1)
     with tempfile.TemporaryDirectory() as td:
         work=Path(td)
         write_ids(work/"prompt.u32",ids)
@@ -326,7 +342,7 @@ def main():
         q.add_argument("--device",default="auto");q.add_argument("--allow-other-device",action="store_true")
         if action!="info": q.add_argument("--run",required=True)
         if action=="train":
-            q.add_argument("--profile",choices=("reference","fp32","mixed","v31-fp32","v31-mixed"),default="fp32")
+            q.add_argument("--profile",choices=("reference","fp32","mixed","v31-fp32","v31-mixed")+CORTEX_PROFILES,default="fp32")
             q.add_argument("--microbatch",type=int,default=2);q.add_argument("--budget-mib",type=int,default=5120)
             q.add_argument("--interval",type=int,default=250);q.add_argument("--steps",type=int)
             q.add_argument("--resume");q.add_argument("--initial-pt")

@@ -134,7 +134,7 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(second["step"],3)
         self.assertTrue(Path(first["checkpoint"]).exists())
         _,cfg,_=rdna.load_run(self.run)
-        self.assertEqual(rdna.latest_checkpoint(self.run,cfg)[0],Path(second["checkpoint"]))
+        self.assertTrue(rdna.latest_checkpoint(self.run,cfg)[0].samefile(second["checkpoint"]))
         (build/"fake.spv").write_bytes(b"CHANGED")
         with self.assertRaisesRegex(ValueError,"Resume settings"):
             rdna.train(self.run,ProcessBackend,fixture,build,device,"reference",1,256,0,4,resume=second["checkpoint"])

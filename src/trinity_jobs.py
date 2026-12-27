@@ -10,11 +10,19 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 
-def profiles(python, *, scenario=None, run=None, biocompute=None, build=None, steps=100, device="auto"):
+def profiles(python, *, scenario=None, run=None, biocompute=None, build=None, steps=100, device="auto", profile="fp32", microbatch=1, studio_exe=None):
     python=Path(python).resolve()
     if not python.is_file():
         raise FileNotFoundError(f"Python executable not found: {python}")
-    result={"yamanaka_demo":{"argv":[str(python),str(ROOT/"src/yamanaka_simulation.py")],"timeout":60}}
+    if studio_exe:
+        exe=Path(studio_exe).resolve()
+        if not exe.is_file() or scenario:raise ValueError("Packaged Studio supports the built-in demonstration only")
+        yama=[str(exe),"--worker","studio-yamanaka"]
+        native=[str(exe),"--worker","train"]
+    else:
+        yama=[str(python),str(ROOT/"src/yamanaka_simulation.py")]
+        native=[str(python),str(ROOT/"src/train_rdna.py"),"train"]
+    result={"yamanaka_demo":{"argv":yama,"timeout":60}}
     if scenario:
         scenario=Path(scenario).resolve()
         if not scenario.is_file(): raise FileNotFoundError(scenario)
@@ -25,9 +33,9 @@ def profiles(python, *, scenario=None, run=None, biocompute=None, build=None, st
         run,biocompute,build=map(lambda p:Path(p).resolve(),(run,biocompute,build))
         if not (run/"manifest.json").is_file() or not (biocompute/"tools/biocompute_cli.py").is_file() or not build.is_dir():
             raise ValueError("Prepare the run and build BioCompute locally on the approved worker")
-        result["sinclair_rdna"]={"argv":[str(python),str(ROOT/"src/train_rdna.py"),"train",
+        result["sinclair_rdna"]={"argv":[*native,
             "--run",str(run),"--biocompute",str(biocompute),"--build",str(build),"--device",str(device),
-            "--steps",str(steps)],"timeout":3600}
+            "--steps",str(steps),"--profile",profile,"--microbatch",str(microbatch),"--interval","25"],"timeout":3600}
     return {"profiles":result}
 
 def main():
@@ -35,7 +43,8 @@ def main():
     p.add_argument("--python",default=sys.executable)
     p.add_argument("--scenario");p.add_argument("--run");p.add_argument("--biocompute");p.add_argument("--build")
     p.add_argument("--steps",type=int,default=100);p.add_argument("--device",default="auto")
+    p.add_argument("--profile",default="fp32");p.add_argument("--microbatch",type=int,default=1);p.add_argument("--studio-exe")
     a=p.parse_args()
-    print(json.dumps(profiles(a.python,scenario=a.scenario,run=a.run,biocompute=a.biocompute,build=a.build,steps=a.steps,device=a.device),indent=2))
+    print(json.dumps(profiles(a.python,scenario=a.scenario,run=a.run,biocompute=a.biocompute,build=a.build,steps=a.steps,device=a.device,profile=a.profile,microbatch=a.microbatch,studio_exe=a.studio_exe),indent=2))
 
 if __name__=="__main__":main()

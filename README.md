@@ -26,6 +26,10 @@ version of it is: a small model that answers introductory
 biology cleanly, says what it does not know, and gets better
 every time a user corrects it.
 
+## BioLLM V1.0 RC1 Cortex
+
+Windows Studio and experimental native 147M Cortex backend. See [Cortex setup and validation](docs/CORTEX-RC1.md). Physical RX 5700 XT validation is pending.
+
 ## BioLLM V1 development preview — AMD native training
 
 Sinclair v0.5 now has an opt-in native Vulkan training workflow using

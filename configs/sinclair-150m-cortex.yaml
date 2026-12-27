@@ -1,0 +1,28 @@
+name: sinclair
+version: "150m-cortex-rc1"
+native_cortex: true
+description: "Experimental native Cortex 146.8M (not hardware validated)"
+model:
+  block_size: 128
+  n_layer: 11
+  n_head: 16
+  n_embd: 1024
+  dropout: 0.1
+tokenizer:
+  type: bpe
+  vocab_size: 8000
+data:
+  train_corpus: data/corpus_train_e002.txt
+  val_corpus: data/corpus_val_e002.txt
+training:
+  steps: 10000
+  batch_size: 4
+  lr: 0.0002
+  min_lr: 0.00002
+  warmup_steps: 100
+  weight_decay: 0.01
+  grad_clip: 1.0
+  log_every: 100
+  eval_every: 500
+output_dir: model/sinclair-150m-cortex
+seed: 42

@@ -1,0 +1,164 @@
+diff --git a/src/apex_v2.cpp b/src/apex_v2.cpp
+index c815c7f..8ee1c0c 100644
+--- a/src/apex_v2.cpp
++++ b/src/apex_v2.cpp
+@@ -6,10 +6,10 @@
+ #include <sstream>
+ struct NumericError:std::runtime_error{using std::runtime_error::runtime_error;};
+ struct Options {
+-    U accumulation=1,warmup=0,schedule=0,interval=0; float minLR=0,decay=.01f,clip=1; bool pooled=true,optimized=true,recompute=false,autotune=false,mixed=false,fastPath=false,profileGpu=false,fusedQkv=false,nativeHalf=false,rdna4=false,matrix=false,v22=false,asyncCheckpoint=false,deepV22=false,graphReplay=false,profileKernels=false,dynamicScale=false,apexV3=false,wholeStep=false,apexV31=false,f16Acc=false,matrixAuto=false;std::string profile; U matrixWave=32; uint64_t budget=0; std::string initial,stop,cache;
++    U accumulation=1,warmup=0,schedule=0,interval=0; float minLR=0,decay=.01f,clip=1; bool cpuOffload=false; bool pooled=true,optimized=true,recompute=false,autotune=false,mixed=false,fastPath=false,profileGpu=false,fusedQkv=false,nativeHalf=false,rdna4=false,matrix=false,v22=false,asyncCheckpoint=false,deepV22=false,graphReplay=false,profileKernels=false,dynamicScale=false,apexV3=false,wholeStep=false,apexV31=false,f16Acc=false,matrixAuto=false;std::string profile; U matrixWave=32; uint64_t budget=0; std::string initial,stop,cache;
+ };
+ struct Param {
+-    size_t w,next,g,state; U count; std::string name; size_t acc=0,accNext=0;
++    size_t w,next,g,state; U count; std::string name; size_t acc=0,accNext=0; Vec hostState;
+ };
+ struct Layer {
+     size_t q,k,v,proj,pb,w1,b1,w2,b2,g1,bn1,g2,bn2;
+@@ -17,7 +17,7 @@ struct Layer {
+ };
+ struct Runtime {
+     Engine e; U B,T,D,A,L,V,R,H,P; float drop,lr; size_t dummy,halfA=0,halfB=0,qkvWeight=0,qkvOutput=0,matrixScratch=0,stepControl=0,splitScratch=0;bool nativeHalfActive=false,matrixActive=false;uint64_t matrixCalls=0,matrixFallbacks=0,qkvBackwardCalls=0;bool v22Gemm=false,v22Ping=false;U splitElements=0;U v3Count=0;bool v3Active=false;size_t v3ScratchBuf=0,optControl=0;uint64_t v3ScratchElements=0,v3Calls=0,fusedSteps=0,v31HalfCalls=0,profileCalls=0,barriersElided=0;bool v31Half=false,v31Matrix=false,pendingUnsynced=false;U v31MatrixWave=0;int64_t vramPeak=-1;std::set<std::array<U,5>> reportedKernels;std::future<double> checkpointWriter;double checkpointDiskSeconds=0,checkpointSnapshotSeconds=0,checkpointWaitSeconds=0;uint64_t asyncSnapshots=0,activationAliases=0,directSnapshots=0,scaleRetries=0;size_t directStage=0;bool directStageAttempted=false;float lossScale=1;U scaleGood=0;
+-    std::vector<Param> params; std::vector<Layer> layers;
++    std::map<U,size_t> momentScratch; std::vector<Param> params; std::vector<Layer> layers;
+     size_t emb,pos,fg,fb,X,N,F,logits,losses,tokens,targets;
+     size_t scores,tmp,project,ff,dx0,dx1,dy,dz,dh,dn,dr,go,dc,dq,dk,dv,dp,ddp,ds,s1,s2,dhead,dembed,norms,clip,scaled;
+     U normPartialCount=0;
+@@ -26,10 +26,17 @@ struct Runtime {
+     std::mt19937 rng{42};
+     size_t tensor(size_t n){return e.floats(n);}
+     size_t weight(const std::string& name,U n,bool ones=false,bool zero=false){
+-        Param p{tensor(n),tensor(n),tensor(n),tensor(size_t(n)*2),n,name};
++        size_t state;
++        if(options.cpuOffload){
++            auto it=momentScratch.find(n);
++            if(it==momentScratch.end())it=momentScratch.emplace(n,tensor(size_t(n)*2)).first;
++            state=it->second;
++        }else state=tensor(size_t(n)*2);
++        Param p{tensor(n),tensor(n),tensor(n),state,n,name};
++        if(options.cpuOffload)p.hostState.resize(size_t(n)*2,0.f);
+         Vec data(n,ones?1.f:0.f);
+         if(!ones&&!zero){std::normal_distribution<float> dist(0,.02f);for(auto& x:data)x=dist(rng);}
+-        e.upload(p.w,data);if(options.accumulation>1){p.acc=tensor(n);p.accNext=tensor(n);}params.push_back(p);if(options.fastPath&&options.mixed&&n>=D*D){size_t id=tensor((size_t(n)+1)/2);weightBuffers[p.w]=id;weightBuffers[p.next]=id;}return params.size()-1;
++        e.upload(p.w,data);if(options.accumulation>1){p.acc=tensor(n);p.accNext=tensor(n);}params.push_back(std::move(p));if(options.fastPath&&options.mixed&&n>=D*D){size_t id=tensor((size_t(n)+1)/2);weightBuffers[p.w]=id;weightBuffers[p.next]=id;}return params.size()-1;
+     }
+     size_t w(size_t i){return params.at(i).w;}
+     size_t g(size_t i){return params.at(i).g;}
+@@ -340,8 +347,9 @@ struct Runtime {
+         dhead=tensor(V*D);dembed=options.deepV22?dummy:tensor(V*D);
+         for(const auto& p:params)normPartialCount+=normGroups(p);
+         norms=tensor(options.fastPath?normPartialCount:params.size());clip=tensor(1);scaled=options.fastPath?dummy:tensor(size_t(largest)+4);
+-        e.begin();for(auto& p:params)e.zero(p.state);e.barrier();e.submit();
++        e.begin();if(!options.cpuOffload)for(auto& p:params)e.zero(p.state);e.barrier();e.submit();
+         uint64_t count=0;for(auto& p:params)count+=p.count;
++        std::cout<<"cortex_backend=1 cpu_offload="<<options.cpuOffload<<" host_moment_bytes="<<(options.cpuOffload?count*8:0)<<" recompute="<<options.recompute<<"\n";
+         std::cout<<"native_v2=1 parameters="<<count<<" layers="<<L<<" heads="<<A<<" width="<<D<<" batch="<<B<<" context="<<T<<" vocab="<<V<<" dropout="<<drop<<"\n";
+     }
+     void batch(const Vec& x,const Vec& y){
+@@ -471,6 +479,21 @@ struct Runtime {
+         // One scalar guard prevents nonfinite gradients from corrupting optimizer state.
+         auto coef=e.download(clip);if(coef.size()!=1||!std::isfinite(coef[0])||coef[0]<=0)throw NumericError("Nonfinite gradient norm");
+         if(options.dynamicScale)coef[0]/=lossScale;
++        if(options.cpuOffload){
++            // Preserve exact shader AdamW operations. Upload and download only the
++            // active tensor's moment state; scratch is reused by equal-sized tensors.
++            U coefBits,decayBits;std::memcpy(&coefBits,&coef[0],4);std::memcpy(&decayBits,&options.decay,4);
++            ::P extra{coefBits,decayBits,0,0};
++            for(auto& p:params){
++                e.upload(p.state,p.hostState);e.begin();
++                e.dispatch(133,{p.w,grad(p),p.next,p.state},{p.count,rateBits,step,23},e.v2Groups(p.count),1,&extra);
++                computeBarrier();e.submit();p.hostState=e.download(p.state);
++                std::swap(p.w,p.next);
++            }
++            packedValid.clear();if(needsWarm())tuningWarm=true;
++            if(options.dynamicScale&&options.mixed&&++scaleGood==128){lossScale=std::min(32768.f,lossScale*2);scaleGood=0;}
++            return;
++        }
+         // Reuse one scaled-gradient scratch buffer; each dependency is explicit.
+         for(size_t start=0;start<params.size();start+=64){
+             e.begin();size_t end=std::min(start+64,params.size());U decayBits;std::memcpy(&decayBits,&options.decay,4);if(!options.fastPath)op(19,dummy,dummy,scaled,dummy,rateBits,decayBits,step,1);
+@@ -537,7 +560,9 @@ struct Runtime {
+         U db,lb;std::memcpy(&db,&drop,4);std::memcpy(&lb,&baseLR,4);
+         std::array<U,12> header{0x32435442u,options.dynamicScale?2u:1u,B,T,D,A,L,V,db,lb,step,U(params.size())};
+         put(header.data(),header.size()*4);put(&dataKey,8);
+-        if(options.fastPath){
++        if(options.cpuOffload){
++            for(auto& p:params){auto v=e.download(p.w);for(const auto* a:{&v,&p.hostState}){for(float x:*a)req(std::isfinite(x),"Nonfinite checkpoint");put(a->data(),a->size()*4);}}
++        }else if(options.fastPath){
+             std::vector<size_t> ids;for(auto& p:params){ids.push_back(p.w);ids.push_back(p.state);}
+             e.downloadSequence(ids,[&](const float* v,size_t n){for(size_t i=0;i<n;++i)req(std::isfinite(v[i]),"Nonfinite checkpoint");put(v,n*4);});
+         }else for(auto& p:params)for(auto id:{p.w,p.state}){auto v=e.download(id);for(float x:v)req(std::isfinite(x),"Nonfinite checkpoint");put(v.data(),v.size()*4);}
+@@ -562,8 +587,10 @@ struct Runtime {
+         std::array<U,12> h{};get(h.data(),h.size()*4);uint64_t key;get(&key,8);
+         U db,lb;std::memcpy(&db,&drop,4);std::memcpy(&lb,&baseLR,4);
+         req(h[0]==0x32435442u&&(h[1]==1||h[1]==2)&&(h[1]!=2||inference||options.dynamicScale)&&(inference||h[2]==B)&&h[3]==T&&h[4]==D&&h[5]==A&&h[6]==L&&h[7]==V&&(inference||(h[8]==db&&h[9]==lb&&key==dataKey))&&h[11]==params.size(),"Checkpoint configuration or corpus mismatch");
+-        for(auto& p:params)for(auto id:{p.w,p.state}){
+-            Vec a(e.v2BufferBytes(id)/4);get(a.data(),a.size()*4);for(float x:a)req(std::isfinite(x),"Nonfinite checkpoint");e.upload(id,a);
++        for(auto& p:params){
++            Vec a(p.count);get(a.data(),a.size()*4);for(float x:a)req(std::isfinite(x),"Nonfinite weight");e.upload(p.w,a);
++            Vec state(size_t(p.count)*2);get(state.data(),state.size()*4);for(float x:state)req(std::isfinite(x),"Nonfinite moment");
++            if(options.cpuOffload)p.hostState=std::move(state);else e.upload(p.state,state);
+         }
+         if(h[1]==2){std::array<U,4> trailer{};get(trailer.data(),trailer.size()*4);float restored;std::memcpy(&restored,&trailer[1],4);int exponent=0;
+             req(trailer[0]==0x53434c32u&&std::isfinite(restored)&&restored>=1&&restored<=32768&&std::frexp(restored,&exponent)==.5f&&trailer[2]<128&&trailer[3]<=1&&(trailer[3]||restored==1.f),"Invalid precision checkpoint state");
+@@ -592,11 +619,12 @@ static Options readOptions(const char* path){
+     Options o;std::ifstream f(path);req(bool(f),"Options open");std::string line;std::map<std::string,bool> seen;
+     while(std::getline(f,line)){if(line.empty()||line[0]=='#')continue;auto at=line.find('=');req(at!=std::string::npos,"Options syntax");auto k=line.substr(0,at),v=line.substr(at+1);req(!seen[k],"Duplicate option");seen[k]=true;
+         auto u=[&](U max){return parse(v.c_str(),max);};auto fl=[&](){size_t end=0;float x=std::stof(v,&end);req(end==v.size()&&std::isfinite(x),"Invalid option number");return x;};
+-        if(k=="accumulation")o.accumulation=u(32);else if(k=="warmup")o.warmup=u(100000);else if(k=="schedule")o.schedule=u(100000);else if(k=="min_lr")o.minLR=fl();else if(k=="decay")o.decay=fl();else if(k=="clip")o.clip=fl();else if(k=="interval")o.interval=u(100000);else if(k=="budget_mib")o.budget=uint64_t(u(65536))*1024*1024;else if(k=="pooled")o.pooled=u(1);else if(k=="optimized")o.optimized=u(1);else if(k=="recompute")o.recompute=u(1);else if(k=="autotune")o.autotune=u(1);else if(k=="mixed")o.mixed=u(1);else if(k=="fast_path")o.fastPath=u(1);else if(k=="profile_gpu")o.profileGpu=u(1);else if(k=="fused_qkv")o.fusedQkv=u(1);else if(k=="native_half")o.nativeHalf=u(1);else if(k=="rdna4")o.rdna4=u(1);else if(k=="matrix")o.matrix=u(1);else if(k=="matrix_wave")o.matrixWave=u(64);else if(k=="v22")o.v22=u(1);else if(k=="async_checkpoint")o.asyncCheckpoint=u(1);else if(k=="deep_v22")o.deepV22=u(1);else if(k=="graph_replay")o.graphReplay=u(1);else if(k=="profile_kernels")o.profileKernels=u(1);else if(k=="dynamic_scale")o.dynamicScale=u(1);else if(k=="apex_v3")o.apexV3=u(1);else if(k=="whole_step")o.wholeStep=u(1);else if(k=="apex_v31")o.apexV31=u(1);else if(k=="f16_accumulate")o.f16Acc=u(1);else if(k=="matrix_auto")o.matrixAuto=u(1);else if(k=="kernel_profile")o.profile=v;else if(k=="initial_weights")o.initial=v;else if(k=="stop_file")o.stop=v;else if(k=="cache_file")o.cache=v;else throw std::runtime_error("Unknown option: "+k);
++        if(k=="cpu_offload")o.cpuOffload=u(1);else if(k=="accumulation")o.accumulation=u(32);else if(k=="warmup")o.warmup=u(100000);else if(k=="schedule")o.schedule=u(100000);else if(k=="min_lr")o.minLR=fl();else if(k=="decay")o.decay=fl();else if(k=="clip")o.clip=fl();else if(k=="interval")o.interval=u(100000);else if(k=="budget_mib")o.budget=uint64_t(u(65536))*1024*1024;else if(k=="pooled")o.pooled=u(1);else if(k=="optimized")o.optimized=u(1);else if(k=="recompute")o.recompute=u(1);else if(k=="autotune")o.autotune=u(1);else if(k=="mixed")o.mixed=u(1);else if(k=="fast_path")o.fastPath=u(1);else if(k=="profile_gpu")o.profileGpu=u(1);else if(k=="fused_qkv")o.fusedQkv=u(1);else if(k=="native_half")o.nativeHalf=u(1);else if(k=="rdna4")o.rdna4=u(1);else if(k=="matrix")o.matrix=u(1);else if(k=="matrix_wave")o.matrixWave=u(64);else if(k=="v22")o.v22=u(1);else if(k=="async_checkpoint")o.asyncCheckpoint=u(1);else if(k=="deep_v22")o.deepV22=u(1);else if(k=="graph_replay")o.graphReplay=u(1);else if(k=="profile_kernels")o.profileKernels=u(1);else if(k=="dynamic_scale")o.dynamicScale=u(1);else if(k=="apex_v3")o.apexV3=u(1);else if(k=="whole_step")o.wholeStep=u(1);else if(k=="apex_v31")o.apexV31=u(1);else if(k=="f16_accumulate")o.f16Acc=u(1);else if(k=="matrix_auto")o.matrixAuto=u(1);else if(k=="kernel_profile")o.profile=v;else if(k=="initial_weights")o.initial=v;else if(k=="stop_file")o.stop=v;else if(k=="cache_file")o.cache=v;else throw std::runtime_error("Unknown option: "+k);
+     }
+     // Apex V3.1: FP32 runs use the V3 kernels; mixed runs use the V3.1 FP16 kernels.
+     if(o.apexV31&&!o.mixed)o.apexV3=true;
+     req((!o.apexV31||(o.deepV22&&!o.rdna4))&&(!o.f16Acc||(o.apexV31&&o.mixed))&&(!o.matrixAuto||(o.apexV31&&o.mixed&&!o.matrix&&!o.nativeHalf))&&(o.profile.empty()||o.apexV3||o.apexV31),"Invalid options: apex_v31 needs deep_v22 (non-RDNA4); f16_accumulate and matrix_auto need apex_v31 with mixed=1; kernel_profile needs apex_v3 or apex_v31");
++    req(!o.cpuOffload||(o.fastPath&&!o.asyncCheckpoint&&!o.graphReplay&&!o.wholeStep),"CPU offload requires synchronous fast path");
+     req(o.accumulation&&o.warmup<=o.schedule&&o.minLR>=0&&o.decay>=0&&o.decay<=1&&o.clip>0&&!(o.mixed&&o.autotune)&&(!o.nativeHalf||o.mixed)&&(!o.fusedQkv||o.fastPath)&&(!o.rdna4||o.fastPath)&&(!o.matrix||(o.rdna4&&o.mixed&&!o.nativeHalf))&&(o.matrixWave==32||o.matrixWave==64)&&(!o.v22||(o.fastPath&&!o.rdna4))&&(!o.asyncCheckpoint||o.fastPath)&&(!o.deepV22||o.v22)&&(!o.graphReplay||(o.deepV22&&!o.mixed&&(!o.autotune||o.apexV3)&&!o.recompute&&!o.profileGpu&&!o.profileKernels))&&(!o.apexV3||(o.deepV22&&!o.mixed&&!o.rdna4))&&(!o.wholeStep||(o.apexV3&&o.accumulation==1&&!o.dynamicScale&&!o.recompute&&!o.profileKernels&&!o.profileGpu))&&(!o.profileKernels||!o.autotune)&&(!o.dynamicScale||(o.v22&&o.mixed&&!o.graphReplay)),"Invalid options");return o;
+ }
+ static U g_lastStep=0;
+@@ -605,7 +633,7 @@ int main(int argc,char** argv){try{
+     bool generateMode=argc==17&&std::string(argv[12])=="--generate";
+     bool dataMode=(argc==16||argc==17)&&std::string(argv[12])=="--corpus";
+     req(argc==12||argc==14||dataMode||generateMode,"Usage: biocompute_apex_v2 B T D heads layers vocab steps shader_dir device dropout lr [weights.bin evidence.bin | --corpus train.u32 val.u32 checkpoint.bin [resume.bin]]");
+-    U B=parse(argv[1],8),T=parse(argv[2],128),D=parse(argv[3],640),A=parse(argv[4],32),L=parse(argv[5],10),V=parse(argv[6],8000),steps=parse(argv[7],100000),device=parse(argv[9],1024);
++    U B=parse(argv[1],8),T=parse(argv[2],128),D=parse(argv[3],1024),A=parse(argv[4],32),L=parse(argv[5],12),V=parse(argv[6],8000),steps=parse(argv[7],100000),device=parse(argv[9],1024);
+     size_t end=0;float dropout=std::stof(argv[10],&end);req(end==std::strlen(argv[10]),"Invalid dropout");float lr=std::stof(argv[11],&end);req(end==std::strlen(argv[11]),"Invalid LR");
+     req(steps&&B&&T&&D&&A&&L&&V&&opt.minLR<=lr,"Positive config required");req(opt.accumulation==1||dataMode,"Accumulation requires corpus mode");req(!opt.dynamicScale||dataMode,"Dynamic scaling requires corpus mode");
+     uint64_t dataKey=14695981039346656037ull;std::vector<U> train,val;
+diff --git a/tools/biocompute_cli.py b/tools/biocompute_cli.py
+index f4feec1..f2210f7 100644
+--- a/tools/biocompute_cli.py
++++ b/tools/biocompute_cli.py
+@@ -11,7 +11,7 @@ import sys
+ import tempfile
+ from dataclasses import dataclass, asdict
+ 
+-VERSION = "0.9.7.1"
++VERSION = "0.9.7.1-cortex"
+ APEX = "V3.1"
+ 
+ @dataclass
+@@ -59,11 +59,13 @@ class Settings:
+     f16_accumulate: bool = False
+     matrix_auto: bool = False
+     kernel_profile: str = ""
++    cpu_offload: bool = False
+     cache_file: str = ""
+ 
+     def validate(self):
+-        bounds = {"device":(0,1024),"batch":(1,8),"context":(1,128),"width":(1,640),
+-                  "heads":(1,32),"layers":(1,10),"vocab":(2,8000),"steps":(1,100000),
++        if type(self.cpu_offload) is not bool or (self.cpu_offload and (not self.fast_path or self.async_checkpoint or self.graph_replay or self.whole_step)): raise ValueError("CPU offload requires synchronous fast path")
++        bounds = {"device":(0,1024),"batch":(1,8),"context":(1,128),"width":(1,1024),
++                  "heads":(1,32),"layers":(1,12),"vocab":(2,8000),"steps":(1,100000),
+                   "warmup":(0,100000),"schedule":(0,100000),"accumulation":(1,32),
+                   "interval":(0,100000),"budget_mib":(0,65536)}
+         for key,(lo,hi) in bounds.items():
+@@ -105,7 +107,7 @@ def native(s):
+ 
+ def options_file(s,path,initial="",stop=""):
+     s.validate()
+-    values={k:getattr(s,k) for k in ("accumulation","warmup","schedule","min_lr","decay","clip","interval","budget_mib","pooled","optimized","recompute","autotune","mixed","fast_path","profile_gpu","fused_qkv","native_half","rdna4","matrix","matrix_wave","v22","async_checkpoint","deep_v22","graph_replay","profile_kernels","dynamic_scale","apex_v3","whole_step","apex_v31","f16_accumulate","matrix_auto")}
++    values={k:getattr(s,k) for k in ("accumulation","warmup","schedule","min_lr","decay","clip","interval","budget_mib","pooled","optimized","recompute","autotune","mixed","fast_path","profile_gpu","fused_qkv","native_half","rdna4","matrix","matrix_wave","v22","async_checkpoint","deep_v22","graph_replay","profile_kernels","dynamic_scale","apex_v3","whole_step","apex_v31","f16_accumulate","matrix_auto","cpu_offload")}
+     if s.kernel_profile: values["kernel_profile"]=str(Path(s.kernel_profile).resolve())
+     if s.cache_file: values["cache_file"]=str(Path(s.cache_file).resolve())
+     if initial: values["initial_weights"]=str(Path(initial).resolve())

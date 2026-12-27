@@ -22,6 +22,8 @@ plus a table printed to stdout for the README.
 """
 
 import argparse
+import math
+import hashlib
 import json
 import os
 import sys
@@ -42,6 +44,17 @@ def option_logprob(model, tok, prompt, option):
     """Mean log probability of `option` as a continuation of `prompt`."""
     prompt_ids = tok.encode(prompt)
     option_ids = tok.encode(" " + option)
+    if not prompt_ids or not option_ids:
+        raise ValueError("Empty tokenized benchmark prompt or option")
+    # Score every option token even when the full prompt exceeds context.
+    if len(prompt_ids)+len(option_ids)>model.block_size:
+        history=list(prompt_ids); scores=[]
+        for token in option_ids:
+            ids=torch.tensor([history[-model.block_size:]],dtype=torch.long)
+            logits,_=model(ids)
+            scores.append(float(F.log_softmax(logits[0,-1],dim=-1)[token]))
+            history.append(token)
+        return sum(scores)/len(scores)
     ids = torch.tensor([prompt_ids + option_ids], dtype=torch.long)
     logits, _ = model(ids)
     # Logits at position t predict token t+1, so the option tokens
@@ -78,7 +91,11 @@ def summarise(results):
     for r in results:
         by_topic.setdefault(r["topic"], []).append(r["right"])
     topics = {t: round(sum(v) / len(v), 3) for t, v in by_topic.items()}
-    return {"n": n, "accuracy": round(acc, 3), "by_topic": topics}
+    z=1.96;den=1+z*z/n;center=(acc+z*z/(2*n))/den
+    half=z*math.sqrt(acc*(1-acc)/n+z*z/(4*n*n))/den
+    return {"n":n,"correct":sum(r["right"] for r in results),"accuracy":round(acc,3),
+            "wilson_95":[round(max(0,center-half),4),round(min(1,center+half),4)],
+            "by_topic":topics,"gate_45_percent":acc>=.45}
 
 
 def main():
@@ -101,6 +118,7 @@ def main():
           f"step {ckpt.get('step', '?')})")
     trained = run(model, tok, questions)
     out = {
+        "benchmark_sha256":hashlib.sha256(open(os.path.join(ROOT,args.benchmark),"rb").read()).hexdigest(),
         "model": cfg["name"],
         "version": cfg.get("version"),
         "checkpoint": {"step": ckpt.get("step"), "val_loss": ckpt.get("val_loss")},
