@@ -58,7 +58,7 @@ class Studio:
         self.vars={k:tk.StringVar(value=v) for k,v in {
           "backend":os.getenv("BIOCOMPUTE_ROOT",""),"build":os.getenv("BIOCOMPUTE_BUILD",""),
           "run":str(Path.home()/"BioLLM"/"runs"/"sinclair"),"train":"","val":"",
-          "model":"54M","profile":"fp32","device":"auto","steps":"100","microbatch":"1","budget":"5120","interval":"25",
+          "model":"54M","profile":"v31-fp32","device":"auto","steps":"100","microbatch":"1","budget":"5120","interval":"25",
           "resume":"","prompt":"What is a cell?"}.items()}
         self.bundled=(RUNTIME/"tools/biocompute_cli.py").is_file()
         if self.bundled:
@@ -69,9 +69,12 @@ class Studio:
         self.status=tk.StringVar(value="Bundled Cortex · Ready for GPU check" if self.bundled else "Select a runtime")
         ttk.Label(top,textvariable=self.status).pack(side="right")
         tabs=ttk.Notebook(window);tabs.pack(fill="both",expand=True,padx=14)
+        train=ttk.Frame(tabs,padding=12);tabs.add(train,text="BioCompute · Training")
+        self.tabs=tabs
+        self.training_tab=train
         chat=ttk.Frame(tabs,padding=16);tabs.add(chat,text="Sinclair")
         research=ttk.Frame(tabs,padding=14);tabs.add(research,text="Yamanaka")
-        train=ttk.Frame(tabs,padding=12);tabs.add(train,text="BioCompute · Training")
+        tabs.select(train)
         ttk.Label(chat,text="Sinclair  /  Local models",style="Header.TLabel").pack(anchor="w")
         ttk.Label(chat,text="Open a completed run or exported model. No models yet? Train the offline starter under BioCompute.").pack(anchor="w",pady=6)
         self.source=tk.StringVar()
@@ -122,7 +125,7 @@ class Studio:
         def changed(*_):
             large=self.val("model")=="147M"
             profiles.configure(values=rdna.CORTEX_PROFILES if large else all_profiles)
-            self.vars["profile"].set("cortex-fp32" if large else "fp32")
+            self.vars["profile"].set("cortex-fp32" if large else "v31-fp32")
             self.vars["microbatch"].set("1")
             self.vars["resume"].set("")
         self.vars["model"].trace_add("write",changed)
@@ -192,7 +195,11 @@ class Studio:
               "--microbatch",self.val("microbatch"),"--budget-mib",self.val("budget"),"--interval",self.val("interval")]
         if self.val("resume"):args+=["--resume",self.val("resume")]
         if starter:args=["starter",self.val("run"),self.val("model"),*args]
-        self.loss=[];self.metrics={};self.launch(args)
+        self.launch(args)
+        self.loss.clear()
+        self.metrics.clear()
+        self.metric.set("Step —   Loss —   Tokens/s —   Allocated —")
+        self.draw()
     def check_selection(self):
         cfg=rdna.resolve_config(Path(self.val("run"))/"config.yaml")
         rdna.check_model(cfg,self.val("model"))
@@ -263,7 +270,7 @@ class Studio:
                     for k,v in re.findall(r"(?<!\S)(step|loss|validation_loss|tokens_per_second|allocated_bytes_including_staging)=([0-9.eE+\-]+)",value):
                         self.metrics[k]=float(v)
                     if value.startswith("step=") and "loss" in self.metrics:self.loss.append(self.metrics["loss"]);self.draw()
-                    m=self.metrics;self.metric.set(f"Step {m.get('step','—')}   Train {m.get('loss','—')}   Val {m.get('validation_loss','—')}   Tokens/s {m.get('tokens_per_second','—')}   Allocated {round(m['allocated_bytes_including_staging']/2**20) if 'allocated_bytes_including_staging' in m else '—'} MiB")
+                    m=self.metrics;self.metric.set(f"Step {m.get('step','—')}   Loss {m.get('loss','—')}   Val {m.get('validation_loss','—')}   Tokens/s {m.get('tokens_per_second','—')}   Allocated {round(m['allocated_bytes_including_staging']/2**20) if 'allocated_bytes_including_staging' in m else '—'} MiB")
                 else:
                     self.job.active=False;self.status.set("Completed" if value==0 else f"Failed (exit {value})")
                     if self.job.training and value==0:

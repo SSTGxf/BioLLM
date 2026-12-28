@@ -33,8 +33,16 @@ def check():
             backend.train_command(s,run/"train.u32",run/"val.u32",run/"result.bin",run/"options.txt")
     win=tk.Tk();win.withdraw();app=Studio(win);win.update_idletasks()
     assert Path(app.val("backend"))==RUNTIME and Path(app.val("build"))==RUNTIME
+    assert app.tabs.select()==str(app.training_tab)
+    assert app.val("model")=="54M" and app.val("profile")=="v31-fp32"
+    assert app.val("device")=="auto"
+    app.loss=[8.5,7.3]
+    app.draw()
+    assert any(app.chart.type(item)=="line" for item in app.chart.find_all())
     app.vars["model"].set("147M")
     assert app.val("profile")=="cortex-fp32" and app.val("microbatch")=="1"
+    app.vars["model"].set("54M")
+    assert app.val("profile")=="v31-fp32"
     app.yamanaka()
     win.destroy()
     print("Extracted Studio UI, backend, shaders and both starter datasets checked")

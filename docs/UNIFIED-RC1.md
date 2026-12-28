@@ -1,5 +1,7 @@
 # BioLLM Studio Unified RC1 for Windows x64
 
+**Open BioLLM-Studio.exe for the purple training dashboard.** Studio opens BioCompute · Training with 54M, v31-fp32 and automatic adapter selection. Switching to 147M selects cortex-fp32. Sinclair and Yamanaka remain separate tabs. Keep the bundled runtime with Studio in its own folder.
+
 Extract **BioLLM-Studio-Unified-RC1-Windows-x64.zip** to a new folder. Keep runtime and source beside BioLLM-Studio.exe. Launch the EXE and leave its worker console open. The GitHub source archive alone cannot run Studio.
 
 ## Use an existing model
