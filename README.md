@@ -1,10 +1,8 @@
-# BioLLM Studio RC3 · Sinclair
+# BioLLM Studio Unified RC1
 
-[Open saved models, generate text locally and export weights](docs/RC3.md). Training remains in the BioCompute tab.
+[Windows setup and model guide](docs/UNIFIED-RC1.md) · [Builds and validation](https://github.com/SSTGxf/BioLLM/actions?query=branch%3Astudio-unified-rc1)
 
-# BioLLM
-
-[RC2 portable Windows setup](docs/RC2.md) · [Download the full package](https://github.com/SSTGxf/BioLLM/releases/tag/v1.0.0-rc2)
+This candidate combines Cortex training, the portable Windows runtime and Sinclair inference. Download the **BioLLM-Studio-Unified-RC1** artifact from a successful build. Extract the inner ZIP before running Studio. Previous release tags remain unchanged.
 
 <p align="center">
   <img src="https://img.shields.io/badge/FIELD-Biology-17b8a6?style=for-the-badge" alt="FIELD Biology" />
@@ -32,7 +30,7 @@ version of it is: a small model that answers introductory
 biology cleanly, says what it does not know, and gets better
 every time a user corrects it.
 
-## BioLLM V1.0 RC1 Cortex
+## Original Cortex RC1 background
 
 Windows Studio and experimental native 147M Cortex backend. See [Cortex setup and validation](docs/CORTEX-RC1.md). Physical RX 5700 XT validation is pending.
 
