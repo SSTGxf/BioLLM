@@ -1,7 +1,7 @@
-name: Cortex RC3 validation and release
+name: Studio Unified RC1 build and validation
 on:
   push:
-    branches: [cortex-rc3]
+    branches: [studio-unified-rc1]
   workflow_dispatch:
 permissions:
   contents: read
@@ -76,35 +76,26 @@ jobs:
       - run: python backend/portable_zip.py
       - name: Test extracted distribution
         run: |
-          Expand-Archive BioLLM-Studio-RC3-Windows-x64.zip -DestinationPath "$env:RUNNER_TEMP/Studio RC3"
-          Set-Location "$env:RUNNER_TEMP/Studio RC3"
+          Expand-Archive BioLLM-Studio-Unified-RC1-Windows-x64.zip -DestinationPath "$env:RUNNER_TEMP/Studio Unified-RC1"
+          $zip = "BioLLM-Studio-Unified-RC1-Windows-x64.zip"
+          if ((Get-FileHash $zip).Hash -ne (Get-Content ($zip -replace '\.zip
           & .\BioLLM-Studio.exe --portable-check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & .\BioLLM-Studio.exe --worker studio-yamanaka
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: BioLLM-Studio-Windows
-          path: BioLLM-Studio-RC3-Windows-x64.*
+          name: BioLLM-Studio-Unified-RC1
+          path: BioLLM-Studio-Unified-RC1-Windows-x64.*
           if-no-files-found: error
-  release:
-    needs: [contract, vulkan, studio]
-    if: github.ref == 'refs/heads/cortex-rc3'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+, '.sha256')).Split(' ')[0]) { throw "Archive checksum mismatch" }
+          Set-Location "$env:RUNNER_TEMP/Studio Unified-RC1"
+          & .\BioLLM-Studio.exe --portable-check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\BioLLM-Studio.exe --worker studio-yamanaka
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
         with:
-          name: BioLLM-Studio-Windows
-          path: release
-      - name: Publish verified prerelease
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view v1.0.0-rc3 >/dev/null 2>&1; then
-            echo "Release already exists; refusing to replace an existing release."
-            exit 1
-          fi
-          gh release create v1.0.0-rc3 release/*.zip release/*.sha256 --target "$GITHUB_SHA" --prerelease --title "BioLLM V1.0 RC3 - Sinclair" --notes-file docs/RC3.md
+          name: BioLLM-Studio-Unified-RC1
+          path: BioLLM-Studio-Unified-RC1-Windows-x64.*
+          if-no-files-found: error
