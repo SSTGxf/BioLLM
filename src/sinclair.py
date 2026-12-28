@@ -1,6 +1,7 @@
 """Local Sinclair inference. No GPU, trainer, optimizer or original corpus required."""
 import json
 import math
+import tempfile
 from pathlib import Path
 import numpy as np
 from src.native_checkpoint import layout, parameter_count
@@ -56,15 +57,23 @@ def load(folder):
 
 
 def export(folder, destination):
-    card,tok,w = load(folder)
-    out = Path(destination)
-    out.mkdir(exist_ok=False)
-    tok.save(out/'tokenizer.json')
-    with (out/'weights.f32').open('xb') as f:
-        for tensor in w.values():
-            tensor.tofile(f)
-    files = {name:rdna.sha(out/name) for name in ('weights.f32','tokenizer.json')}
-    rdna.put_json(out/'sinclair.json',dict(card,format='sinclair-f32-v1',files=files))
+    target = Path(destination).absolute()
+    if target.exists() or target.is_symlink():
+        raise FileExistsError(target)
+    card, tok, w = load(folder)
+    # Stage on the same filesystem so readers only see complete exports.
+    with tempfile.TemporaryDirectory(dir=target.parent, prefix=".sinclair-") as tmp:
+        out = Path(tmp) / "model"
+        out.mkdir()
+        tok.save(out/'tokenizer.json')
+        with (out/'weights.f32').open('xb') as f:
+            for tensor in w.values():
+                tensor.tofile(f)
+        files = {name:rdna.sha(out/name) for name in ('weights.f32','tokenizer.json')}
+        rdna.put_json(out/'sinclair.json',dict(card,format='sinclair-f32-v1',files=files))
+        if target.exists() or target.is_symlink():
+            raise FileExistsError(target)
+        out.rename(target)
 
 
 def softmax(x):
