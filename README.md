@@ -7,24 +7,38 @@
   <img src="https://img.shields.io/badge/PROTEINS-Yamanaka-22c55e?style=for-the-badge" alt="PROTEINS Yamanaka" />
 </p>
 
-Two small transformer language models trained from scratch on
-biology, built to learn from. **Sinclair** studies biology and
-answers questions. **Yamanaka** works on protein sequences and
-research. One shared codebase, two configs, two vocabularies.
+**BIOLOGY, UNDERSTOOD.**
 
-BioLLM is a biological intelligence platform, not just an
-educational LLM. **Sinclair is built to understand life.
-Yamanaka is built to investigate how we could change it.**
+BioLLM is an experimental biological intelligence platform developing two complementary models from scratch: **Sinclair**, for biology education and question answering, and **Yamanaka**, for protein-sequence research and tool-assisted biological investigation. Yamanaka State is a separate observational research engine.
 
-This is a real "build your own LLM" project: the models, the
-tokenizers, the training loop, and the data pipelines are all in
-this repo, written from scratch in PyTorch. There is no imported
-model. Everything they know comes from the data in `data/`.
+## Current development — December 2026
 
-**BIOLOGY, UNDERSTOOD.** That is the tagline, and the honest
-version of it is: a small model that answers introductory
-biology cleanly, says what it does not know, and gets better
-every time a user corrects it.
+| Component | Status |
+|---|---|
+| Sinclair | 54.4M native training target; model quality and independent evaluation remain priorities |
+| Sinclair 147M | Larger-model compute benchmark target; not a validated biological model |
+| Yamanaka | Protein-sequence and tool-assisted research development |
+| Yamanaka State | v0.2.3 scientific-integrity protocol; real-cohort validation pending |
+| BioCompute-RDNA | Apex V4.2 Phoenix hardware-test candidate |
+| Trinity Network | Distributed execution research; synchronized model training not established |
+
+### Native GPU training ecosystem
+
+[BioCompute-RDNA](https://github.com/SSTGxf/BioCompute-RDNA) is the companion C++/Vulkan training runtime for AMD RDNA hardware. BioLLM owns the models, datasets, evaluation and user-facing functionality; BioCompute owns compute execution and optimization. The existing PyTorch training path remains available.
+
+Physical Apex V4.1 benchmarks using the Sinclair 54.4M architecture (1,000 steps per worker):
+
+| GPU | Precision | Training tok/s | End-to-end tok/s |
+|---|---|---:|---:|
+| RX 6950 XT | Packed FP16 | 24,751 | 24,193 |
+| RX 6700 XT | FP32 | 17,264 | 16,868 |
+| Combined concurrent rates | Independent jobs | **42,015** | **41,062** |
+
+[Raw benchmark evidence](https://github.com/SSTGxf/BioCompute-RDNA/tree/main/evidence/rdna2-validation-20261228/pair-test-1000) · [Phoenix V4.2 architecture](https://github.com/SSTGxf/BioCompute-RDNA/blob/main/docs/APEX42-PHOENIX.md)
+
+These synthetic compute benchmarks do not establish biological accuracy, inference speed or synchronized distributed training. Phoenix physical GPU validation remains pending.
+
+**Development target:** reach 100,000 sustained training tokens/s on a coordinated workload, then prioritize model functionality, dataset quality, independent evaluation and native inference. Dataset preparation and evaluation can proceed in parallel. The throughput target is not yet achieved.
 
 ## The two models
 
@@ -34,12 +48,10 @@ every time a user corrects it.
 | Input | English text | Amino acid sequences (FASTA) |
 | Tokenizer | BPE, 8,000 tokens | Fixed amino acid vocab, 25 tokens |
 | Config | `configs/sinclair.yaml` | `configs/yamanaka.yaml` |
-| Status | **v0.1, shipping first** | Phase 3, after Sinclair |
+| Status | Active development; historical v0.1/v0.2 results below | Research development |
 
-**Sinclair v0.1** does ONE job: answer introductory biology and
-longevity concepts cleanly, without hallucinating. Accuracy over
-breadth. It is a ~50M parameter decoder-only transformer trained
-on 3.36M characters of biology text.
+**Sinclair** targets introductory biology and longevity questions, with factual accuracy and reduced hallucinations as evaluation goals. Accuracy over
+breadth. Its historical ~50M decoder-only configuration used a 3.36M-character biology corpus; the current native benchmark architecture has 54,419,200 parameters.
 
 **Yamanaka** is the research model. It works on amino acid
 sequences to learn real protein sequence patterns, like a protein
@@ -191,7 +203,7 @@ The UI prefers the local model: it runs `src/generate.py` as a
 subprocess and takes its stdout as the answer. If the local
 model files are missing, it falls back to the OpenAI API when
 `OPENAI_API_KEY` is set, and honestly says no model is connected
-when neither is available. It will not invent answers.
+when neither is available. Generated answers can still be incorrect and must be verified.
 
 ## Benchmark: Sinclair v0.1
 
@@ -341,8 +353,7 @@ Real sample outputs, unedited, are in `examples/samples.md`.
 - What it cannot do yet: hold a long answer together, answer
   questions it has not seen, or reason. Longer outputs drift.
 - The honest summary: 500 steps is a fraction of one epoch on
-  this corpus. The model learned the shape of biology text. Give
-  it a GPU and a few thousand steps and it gets much better.
+  this corpus. The model learned the shape of biology text. Further training and independent evaluation are needed to establish improvements.
 
 ## The trained checkpoint and Hugging Face
 
@@ -364,10 +375,12 @@ weights.
 
 ## Roadmap
 
+The current priority is transitioning from compute optimization toward reliable model functionality. Proposed work includes clean corpus expansion, held-out evaluation, grounded answers, checkpoint interoperability and native inference. The original phased plan below is retained as historical context, not a release schedule.
+
 **Phase 1: Ship Sinclair v0.1 first.** Tight scope, one clear
 job, Hugging Face weights, a one-command CLI and the Gradio UI,
 and a benchmark that proves what it can do against its untrained
-baseline. This is where the project is now.
+baseline. This was the original first milestone.
 
 **Phase 2: Data flywheel from real usage.** The UI logs where
 Sinclair stumbles (mixing up UBX0101 vs UBX1325, OSK vs OSKM),
