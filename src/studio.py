@@ -41,7 +41,7 @@ class Job:
 
 class Studio:
     def __init__(self,window):
-        self.window=window;window.title("BioLLM Studio · Sinclair RC3");window.geometry("1170x800");window.minsize(900,650)
+        self.window=window;window.title("BioLLM Studio · Unified RC1");window.geometry("1170x800");window.minsize(900,650)
         window.configure(bg="#111421")
         style=ttk.Style(window);style.theme_use("clam")
         style.configure(".",background="#171b2b",foreground="#e8eaf3",fieldbackground="#252b3f",font=("Segoe UI",10))
