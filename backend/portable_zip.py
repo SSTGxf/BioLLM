@@ -5,10 +5,10 @@ def tracked(root):
     names=subprocess.check_output(["git","-C",str(root),"ls-files","-z"]).decode().split("\0")
     return [Path(p) for p in names if p]
 def main():
-    output=Path("BioLLM-Studio-RC3-Windows-x64.zip")
+    output=Path("BioLLM-Studio-Unified-RC1-Windows-x64.zip")
     with zipfile.ZipFile(output,"w",zipfile.ZIP_DEFLATED) as z:
         z.write("dist/BioLLM-Studio.exe","BioLLM-Studio.exe")
-        z.write("docs/RC3.md","START-HERE.txt")
+        z.write("docs/UNIFIED-RC1.md","START-HERE.txt")
         for name in ("biocompute_info.exe","biocompute_apex_v2.exe"):
             z.write(Path("native-build/Release")/name,"runtime/"+name)
         for p in Path("native-build").glob("*.spv"):z.write(p,"runtime/"+p.name)
