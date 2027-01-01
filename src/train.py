@@ -37,6 +37,9 @@ import yaml
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.model import build_model, count_parameters
+from src.registry import (BioLLMRegistry, CheckpointEntry, RegistryGateError,
+                          assert_training_allowed, config_hash,
+                          dataset_from_config, registry_check)
 from src.tokenizer import (
     AminoAcidTokenizer,
     BPETokenizer,
@@ -177,12 +180,36 @@ def main():
     ap.add_argument("--config", required=True, help="path to a YAML config")
     ap.add_argument("--steps", type=int, default=None,
                     help="override training steps from the config")
+    ap.add_argument("--registry", action="store_true",
+                    help="Genesis registry gate before training + checkpoint registration")
+    ap.add_argument("--registry-check", action="store_true",
+                    help="offline dataset/license/Yamanaka gate only, no training")
     ap.add_argument("--resume", action="store_true",
                     help="resume from checkpoint.pt in the output dir if it exists")
     args = ap.parse_args()
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     cfg = load_config(args.config)
+    if args.registry_check:
+        try:
+            report = registry_check(cfg, root)
+        except RegistryGateError as exc:
+            print(json.dumps({"ok": False, "gate_error": str(exc)}, indent=2))
+            sys.exit(1)
+        print(json.dumps(report, indent=2))
+        sys.exit(0 if report["ok"] else 1)
+    registry_enabled = args.registry or bool(cfg.get("registry", {}).get("enabled"))
+    registry = None
+    if registry_enabled:
+        # Fail closed before tokenizer/training: Yamanaka gate + licenses.
+        assert_training_allowed(cfg)
+        out_dir_pre = os.path.join(root, cfg["output_dir"])
+        os.makedirs(out_dir_pre, exist_ok=True)
+        registry = BioLLMRegistry(os.path.join(out_dir_pre, "registry.json"))
+        entry = dataset_from_config(cfg, root)
+        record = registry.register_dataset(entry, commercial=True)
+        print(f"registry: dataset {entry.name}@{entry.version} gate passed, "
+              f"obligations={record['obligations']}")
     name = cfg["name"]
     t = cfg["training"]
     steps = args.steps if args.steps is not None else t["steps"]
@@ -239,6 +266,16 @@ def main():
         cosine = 0.5 * (1 + math.cos(math.pi * min(1.0, progress)))
         return t["min_lr"] + (t["lr"] - t["min_lr"]) * cosine
 
+    def register_checkpoint(path, step, val):
+        if registry is None:
+            return
+        registry.register_checkpoint(CheckpointEntry(
+            model=name, version=str(cfg.get("version", "unknown")), step=step,
+            path=path, val_loss=val,
+            dataset=f"{name}@{cfg.get('version', 'unknown')}",
+            config_hash=config_hash(cfg)))
+        print(f"registry: checkpoint step {step} registered")
+
     log_path = os.path.join(out_dir, "train_log.jsonl")
     jsonl = open(log_path, "a" if start_step > 1 else "w", encoding="utf-8")
     t0 = time.time()
@@ -283,6 +320,7 @@ def main():
                     "val_loss": val,
                 }, os.path.join(out_dir, "checkpoint.pt"))
                 print(f"  saved best checkpoint (val {val:.4f})")
+                register_checkpoint(os.path.join(out_dir, "checkpoint.pt"), step, val)
 
     torch.save({
         "model_state": model.state_dict(),
@@ -290,6 +328,7 @@ def main():
         "step": steps,
         "val_loss": best_val,
     }, os.path.join(out_dir, "final.pt"))
+    register_checkpoint(os.path.join(out_dir, "final.pt"), steps, best_val)
     summary = {
         "model": name,
         "version": cfg.get("version"),

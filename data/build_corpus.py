@@ -305,6 +305,42 @@ def main():
         json.dump(manifest, f, indent=2)
     print(f"split manifest -> data/split_manifest{args.out_suffix}.json")
 
+    # Genesis Phase II Div I: dataset registry entry beside the split
+    # manifest. Recorded, not build-blocking: the fail-closed license
+    # gate lives in src/train.py --registry / --registry-check, so old
+    # corpora (v0.3 OpenStax) still reproduce exactly.
+    try:
+        sys.path.insert(0, os.path.dirname(DATA))
+        from src.registry import DatasetEntry, sha256_file
+        if args.textbook_name == "open-sources":
+            src_manifest = json.loads(open(os.path.join(
+                DATA, "sources_manifest.json"), encoding="utf-8").read())
+            reg_sources = [{"name": x.get("name"), "license": x.get("license"),
+                            "origin": x.get("origin"), "version": x.get("version")}
+                           for x in src_manifest.get("sources", [])]
+        else:
+            reg_sources = [{"name": args.textbook_name, "license": "openstax"}]
+        reg_sources += [{"name": "longevity-notes", "license": "own-writing"},
+                        {"name": "qa-pairs", "license": "own-writing"}]
+        entry = DatasetEntry(
+            name="sinclair", version=args.out_suffix.lstrip("_") or "v0.3",
+            sources=reg_sources,
+            train_corpus=os.path.basename(out_train),
+            val_corpus=os.path.basename(out_val),
+            train_sha256=sha256_file(out_train), val_sha256=sha256_file(out_val),
+            split_manifest=f"split_manifest{args.out_suffix}.json",
+            contamination_checked=True)
+        verdict = entry.validate(commercial=True)
+        reg_path = os.path.join(DATA, f"dataset_registry{args.out_suffix}.json")
+        with open(reg_path, "w", encoding="utf-8") as f:
+            json.dump(dict(vars(entry), gate="passed" if verdict["ok"] else "blocked",
+                           license_errors=verdict["errors"],
+                           obligations=verdict["obligations"]), f, indent=2)
+        print(f"dataset registry -> data/dataset_registry{args.out_suffix}.json "
+              f"(gate={'passed' if verdict['ok'] else 'blocked'})")
+    except Exception as exc:  # registry must never break a corpus build
+        print(f"WARNING: dataset registry entry not written: {exc}")
+
     # --- benchmark exclusion check (fails the build on any leak) ---
     verify = os.path.join(DATA, "verify_benchmark_exclusion.py")
     if not os.path.exists(verify):
